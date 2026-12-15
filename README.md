@@ -325,13 +325,3 @@ The verifier thresholds (`EVIDENCE_SEMANTIC_THRESHOLD`, `EVIDENCE_LEXICAL_THRESH
 
 ---
 
-## 8. Roadmap (next phases)
-
-* Semantic cache, scoped per tenant, document version, model and prompt (exact cache is done).
-* Map-reduce summarisation for very long documents.
-* True multimodal retrieval (image embeddings); tables are indexed as Markdown text today.
-* OpenTelemetry / Prometheus export for multi-replica deployments.
-* Move the DocumentStore to SQLite/Postgres beyond ~50k chunks.
-* A durable job queue (arq or RQ on Redis) for multi-replica ingestion.
-* Chunk-level relevance labels: page-level labels count a retrieved page as a hit even when the passage the answer needs was not retrieved.
-* More evaluation documents of different kinds (scanned, tables, research papers) and reworded questions; the OCR, table and multi-part features are covered by offline tests but not yet by labelled questions.
