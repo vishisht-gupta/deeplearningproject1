@@ -7,7 +7,6 @@ T = TypeVar("T")
 
 
 class TrackedSemaphore:
-    # asyncio.Semaphore that exposes in-flight / waiting counts for metrics.
 
     def __init__(self, limit: int) -> None:
         self.limit = limit
@@ -33,7 +32,6 @@ class TrackedSemaphore:
 
 
 async def gather_bounded(coros: Iterable[Awaitable[T]], limit: int) -> list[T | BaseException]:
-    # Run awaitables with at most ``limit`` concurrently; exceptions are returned, not raised.
     sem = asyncio.Semaphore(limit)
 
     async def run(coro: Awaitable[T]) -> T:

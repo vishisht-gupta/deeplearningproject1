@@ -1,9 +1,3 @@
-# In-process metrics: counters + latency histograms with p50/p95/p99.
-#
-# Exposed at ``GET /api/metrics``. Histograms keep a sliding window of the
-# last N observations per metric – good enough for a single-instance service;
-# swap for Prometheus/OpenTelemetry when you run several replicas.
-
 from __future__ import annotations
 
 import threading

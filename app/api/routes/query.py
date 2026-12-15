@@ -24,7 +24,6 @@ async def query(body: QueryRequest, container: Container = Depends(get_container
 async def query_stream(
     body: QueryRequest, container: Container = Depends(get_container), tenant: str = Depends(get_tenant)
 ):
-    # Server-sent events: `meta`, then `token` events, then `done` with citations + verification.
     try:
         events = container.query_service.stream(body.query, body.conversation_id, body.document_ids, tenant)
     except UnknownDocumentError as exc:

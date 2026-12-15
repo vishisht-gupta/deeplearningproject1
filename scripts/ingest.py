@@ -1,8 +1,3 @@
-# Ingest one or more PDFs from the command line (no server needed).
-#
-# python -m scripts.ingest docs/*.pdf --no-images
-# python -m scripts.ingest paper.pdf --force
-
 from __future__ import annotations
 
 import argparse

@@ -1,14 +1,3 @@
-# Configurable chunking strategies.
-#
-# * ``recursive``    – v1 baseline: fixed-size recursive character splitting per page.
-# * ``structure``    – never crosses a heading or a page boundary; every chunk
-#                      carries its section title (default).
-# * ``parent_child`` – small child chunks are indexed for precise retrieval, the
-#                      larger parent section is handed to the LLM as context.
-#
-# The recursive splitter is implemented here (v1 imported
-# ``langchain_text_splitters`` without listing it in requirements.txt).
-
 from __future__ import annotations
 
 import re
@@ -79,7 +68,6 @@ class RecursiveTextSplitter:
 
 
 def split_table(markdown: str, size: int) -> list[str]:
-    # Split a Markdown table into pieces of about ``size`` characters by whole rows, repeating the header.
     lines = markdown.split("\n")
     if len(lines) <= 2 or len(markdown) <= size:
         return [markdown]
@@ -96,7 +84,6 @@ def split_table(markdown: str, size: int) -> list[str]:
 
 @dataclass
 class _Unit:
-    # Contiguous body text under one heading on one page.
 
     page: int
     section: str | None

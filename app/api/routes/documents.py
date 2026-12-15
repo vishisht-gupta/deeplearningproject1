@@ -28,7 +28,6 @@ def _safe_name(filename: str | None) -> str:
 
 
 async def _save_upload(file: UploadFile, container: Container, tenant: str = "default") -> tuple[Path, str]:
-    # Stream the upload to disk with a size cap; returns (path, sha256).
     limit = container.settings.max_upload_mb * 1024 * 1024
     uploads = container.settings.uploads_dir
     uploads.mkdir(parents=True, exist_ok=True)
@@ -123,7 +122,6 @@ async def job_status(
     container: Container = Depends(get_container),
     tenant: str = Depends(get_tenant),
 ):
-    # queued -> running -> done (with the ingestion result) or failed (with the reason).
     job = await container.jobs.get(tenant, job_id)
     if job is None:  # unknown, expired or another tenant's job
         raise HTTPException(status.HTTP_404_NOT_FOUND, "job not found")
@@ -136,7 +134,6 @@ async def analyze_pdf_legacy(
     container: Container = Depends(get_container),
     tenant: str = Depends(get_tenant),
 ):
-    # v1-compatible endpoint (same as POST /documents).
     return await _ingest(file, container, analyze_images=True, force=False, tenant=tenant)
 
 

@@ -1,34 +1,3 @@
-# End-to-end ablation: retrieval setups against a long-context baseline.
-#
-# Answers "does retrieval beat putting the whole document in the prompt, and at
-# what latency and cost?". Every setup answers the same questions with the same
-# LLM; only how the context is chosen changes:
-#
-#     bm25           BM25 only, no reranker
-#     dense          dense (BGE) only, no reranker
-#     hybrid         BM25 + dense with reciprocal rank fusion, no reranker
-#     hybrid_rerank  the default pipeline (RRF + cross-encoder + verification loop)
-#     long_context   no retrieval: every chunk of the document is a numbered source
-#
-# Reported per setup: answer correctness (LLM judge against the reference answer,
-# with a 95% bootstrap interval), refusal accuracy, false refusals, cited-page
-# accuracy, Recall@5 (retrieval setups), latency p50/p95, prompt and completion
-# tokens, and cost per query when you give prices.
-#
-# LLM budget. Free API tiers run out fast (a long-context prompt for a 60-page
-# PDF is ~20-30k tokens per question). So:
-#
-# * ``--dry-run`` estimates prompt tokens per setup without calling the LLM,
-# * ``--sample N`` runs a fixed, stratified subset of the questions,
-# * results are appended to a JSONL file as they arrive and a rerun skips the
-#   questions already done, so a run cut short by a rate limit can be resumed.
-#
-#     python -m evaluation.ablation --pdf X.pdf --dry-run
-#     python -m evaluation.ablation --pdf X.pdf --sample 20 --judge-model qwen/qwen3.8-27b \
-#         --price-in 0.15 --price-out 0.60 --delay 5
-#
-# Prices are USD per million tokens; copy them from your provider's pricing page.
-
 from __future__ import annotations
 
 import argparse
@@ -82,7 +51,6 @@ VERDICT_SCORE = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
 
 
 def approx_tokens(text: str) -> int:
-    # ~4 characters per token for English text; good enough for budgeting.
     return max(1, round(len(text) / 4))
 
 
@@ -91,10 +59,6 @@ def messages_tokens(messages: list[dict]) -> int:
 
 
 def parse_json_object(text: str) -> dict | None:
-    # Last top-level JSON object in a model reply, ignoring <think> blocks and code fences.
-    #
-    # Decodes from each "{" with a real JSON decoder, so braces inside strings
-    # (a reason quoting "{ action }") do not break it.
     text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
     decoder = json.JSONDecoder()
     found, pos = None, text.find("{")
@@ -111,7 +75,6 @@ def parse_json_object(text: str) -> dict | None:
 
 
 def stratified_sample(items: list[dict], n: int | None, seed: int = 0) -> list[dict]:
-    # Fixed subset that keeps the share of unanswerable questions (at least one if any exist).
     if not n or n >= len(items):
         return items
     answerable = [i for i in items if i["answerable"]]
@@ -165,7 +128,6 @@ async def prepare(setup: str, pdf: Path | list[Path], tmp: Path, embedder, reran
 
 
 def estimate(p: Prepared, item: dict) -> int:
-    # Prompt tokens this setup would send for one question, without calling the LLM.
     nodes = p.container.pipeline.nodes
     ids = scope(item, p.name_to_id)
     if p.setup == "long_context":
@@ -176,7 +138,6 @@ def estimate(p: Prepared, item: dict) -> int:
 
 
 async def answer(p: Prepared, item: dict, multi: bool = False) -> dict:
-    # One question through one setup. Never raises: failures become status 'error'.
     nodes = p.container.pipeline.nodes
     ids = scope(item, p.name_to_id)
     start = time.perf_counter()
@@ -217,7 +178,6 @@ async def answer(p: Prepared, item: dict, multi: bool = False) -> dict:
 
 
 async def grade(container: Container, item: dict, text: str, judge_model: str | None) -> tuple[str | None, str | None]:
-    # Correctness verdict against the reference answer (answerable questions only).
     if not judge_model or not item["answerable"]:
         return None, None
     if is_refusal(text):
@@ -240,7 +200,6 @@ def row_key(row: dict) -> tuple:
 
 
 def success(row: dict) -> bool | None:
-    # Right outcome for one run: fully correct answer, or a refusal of an unanswerable question. None = not gradable.
     if row["status"] == "error":
         return None
     if not row["answerable"]:
@@ -249,7 +208,6 @@ def success(row: dict) -> bool | None:
 
 
 def consistency(rows: list[dict]) -> dict | None:
-    # pass@1 and pass^n over questions that have all n trials graded (n = most trials any question has).
     by_question: dict[str, list[bool]] = {}
     for row in rows:
         by_question.setdefault(row["id"], []).append(success(row))

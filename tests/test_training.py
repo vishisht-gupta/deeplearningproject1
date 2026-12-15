@@ -1,7 +1,3 @@
-# Fine-tuning pipeline. The data steps run offline with fakes; the training step
-# runs only where torch, transformers, sentence-transformers and datasets are
-# installed (pip install -r requirements-train.txt), on a tiny random model.
-
 from __future__ import annotations
 
 import json

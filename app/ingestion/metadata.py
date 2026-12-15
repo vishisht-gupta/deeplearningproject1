@@ -1,5 +1,3 @@
-# Data models shared by ingestion, storage, retrieval and verification.
-
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -52,7 +50,6 @@ class ParsedDocument(BaseModel):
 
 
 class Chunk(BaseModel):
-    # The unit that is embedded, indexed, retrieved and cited.
 
     chunk_id: str
     document_id: str
@@ -69,7 +66,6 @@ class Chunk(BaseModel):
     embedding_model: str = ""
 
     def embedding_text(self) -> str:
-        # Text used for embeddings/BM25: the section title adds useful context.
         if self.section and not self.text.startswith(self.section):
             return f"{self.section}\n{self.text}"
         return self.text

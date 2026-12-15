@@ -1,19 +1,3 @@
-# Async LLM access with production reliability.
-#
-# v1 declared ``async def generate_answer`` but called the *synchronous* Groq
-# client inside it, blocking FastAPI's event loop for the whole LLM call, and
-# hard-coded the API key in source. This module:
-#
-# * uses ``AsyncGroq`` (true non-blocking I/O), key from settings,
-# * wraps every call in: circuit breaker → retry(backoff+jitter) →
-#   concurrency semaphore → provider rate limiter → timeout,
-# * never retries auth/validation errors,
-# * tracks token usage and latency, and supports streaming,
-# * falls back to cheaper/other models (``LLM_FALLBACK_MODELS``) when the primary
-#   model is rate-limited, out of daily quota or failing, so a free-tier limit
-#   degrades quality instead of failing the request. The model that answered is
-#   recorded on every response.
-
 from __future__ import annotations
 
 import asyncio
@@ -58,7 +42,6 @@ class LLMResponse:
 
 
 def should_fall_back(exc: BaseException) -> bool:
-    # Try another model for rate limits, used-up quotas, outages and an open circuit; not for auth/validation errors.
     if isinstance(exc, ProviderNotConfiguredError):
         return False
     return isinstance(exc, CircuitOpenError) or is_quota_exhausted(exc) or is_transient_error(exc)
@@ -119,7 +102,6 @@ class GroqProvider:
 
 
 class UnconfiguredProvider:
-    # Used when GROQ_API_KEY is missing: retrieval still works, generation degrades.
 
     async def complete(self, messages, **_):
         raise ProviderNotConfiguredError("GROQ_API_KEY is not set")
@@ -225,7 +207,6 @@ class ResilientLLMClient:
         return response
 
     async def stream(self, messages: list[dict], usage: LLMUsage, info: dict | None = None) -> AsyncIterator[str]:
-        # Stream tokens. Retries, circuit breaker and model fallback apply only until the first token arrives.
         def opener(model: str):
             async def open_stream():
                 if self.limiter:

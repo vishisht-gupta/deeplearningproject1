@@ -1,14 +1,3 @@
-# Claim ↔ evidence support scoring (deterministic, no LLM judge).
-#
-# A claim is *supported* by its cited sources when
-#   * every number in the claim appears in a cited source (hard check), and
-#   * it shares enough content words with a cited source (lexical), or its
-#     embedding is close to some sentence of a cited source (semantic).
-#
-# These thresholds are heuristics: calibrate them on ``evaluation/dataset.json``
-# before trusting the numbers. An optional LLM judge for evaluation lives in
-# ``evaluation/evaluate.py`` – it is deliberately not in the request path.
-
 from __future__ import annotations
 
 import re
@@ -63,7 +52,6 @@ class EvidenceScorer:
         self.lexical_threshold = lexical_threshold
 
     def score_many(self, claims: Sequence[str], sources: Sequence[dict[str, str]]) -> list[SupportScore]:
-        # ``sources[i]`` maps source_id -> text for the sources claim i cites.
         # Embed every claim and every distinct source sentence once.
         sentence_index: dict[str, list[str]] = {}
         for mapping in sources:

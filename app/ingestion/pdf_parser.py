@@ -1,18 +1,3 @@
-# Layout-aware PDF text extraction with PyMuPDF.
-#
-# Unlike v1 (``pypdf`` ``extract_text`` per page) this keeps enough layout
-# information to recover structure:
-#
-# * font size / bold → heading detection (for structure-aware chunking)
-# * repeated running headers/footers and bare page numbers are removed
-# * hyphenated line breaks are re-joined
-# * per-page visual signals (embedded images, vector drawings, text density)
-#   are recorded so the multimodal step only sends pages that need it
-# * tables are detected and kept as Markdown tables (one row per line, header
-#   first) instead of a jumble of cell fragments
-# * scanned pages (no text layer) are read with OCR: Tesseract through PyMuPDF
-#   when it is installed, otherwise RapidOCR (pip only) when that is installed
-
 from __future__ import annotations
 
 import logging
@@ -51,7 +36,6 @@ def _cell(value) -> str:
 
 
 def table_to_markdown(rows: list[list]) -> str | None:
-    # Markdown table from extracted rows; None for things that are not really tables (1 row or 1 column).
     rows = [[_cell(c) for c in row] for row in rows if any(_cell(c) for c in row)]
     if len(rows) < 2 or max(len(r) for r in rows) < 2:
         return None
@@ -112,7 +96,6 @@ def _rapidocr():
 
 
 def ocr_backend(preference: str = "auto") -> str | None:
-    # Which OCR engine is usable: 'tesseract', 'rapidocr' or None.
     if preference == "off":
         return None
     if preference in ("auto", "tesseract") and _tesseract_ready():
@@ -123,7 +106,6 @@ def ocr_backend(preference: str = "auto") -> str | None:
 
 
 def _ocr_lines(page, backend: str, language: str, dpi: int) -> list[tuple[str, float]]:
-    # (text, y position 0..1) for each OCR'd line of a page.
     height = page.rect.height or 1.0
     if backend == "tesseract":
         textpage = page.get_textpage_ocr(language=language, dpi=dpi, full=True)
@@ -148,7 +130,6 @@ def _ocr_lines(page, backend: str, language: str, dpi: int) -> list[tuple[str, f
 
 
 class _Backgrounds:
-    # Dark filled shapes and images on a page, computed only if a white span needs checking.
 
     def __init__(self, page) -> None:
         self.page = page
@@ -171,11 +152,6 @@ class _Backgrounds:
 
 
 def _invisible(span: dict, backgrounds: _Backgrounds) -> bool:
-    # Text a reader cannot see: < 2 pt, or white with nothing dark behind it.
-    #
-    # Such text is a common way to hide instructions for an AI in a document,
-    # so it is never passed to the model. White text on a dark banner or image
-    # is kept.
     if not span.get("text", "").strip():
         return False
     if span.get("size", 10.0) < _MIN_VISIBLE_SIZE:
@@ -188,7 +164,6 @@ def _clean(text: str) -> str:
 
 
 def _join_lines(lines: list[str]) -> str:
-    # Join wrapped lines, repairing words hyphenated across line breaks.
     out = ""
     for line in lines:
         if not out:
@@ -220,7 +195,6 @@ def _is_heading(text: str, size: float, bold: bool, body_size: float) -> bool:
 def _assemble_blocks(
     page_no: int, lines: list[tuple[str, float, bool, float, int]], running: set[str], body_size: float
 ) -> list[TextBlock]:
-    # Group classified lines into heading / paragraph blocks, dropping running headers and page numbers.
     blocks: list[TextBlock] = []
     body: list[str] = []
     heading: list[str] = []
@@ -261,18 +235,14 @@ def _assemble_blocks(
 
 
 class InvalidPDFError(ValueError):
-    # The file cannot or should not be ingested; the message is safe to show the user.
     pass
 
 
 def _open(path: str | Path):
-    # Open from bytes, not by path: on Windows a PDF that failed to open could stay locked by a half-built
-    # document object, so the upload could not be deleted afterwards (PermissionError, WinError 32).
     return fitz.open(stream=Path(path).read_bytes(), filetype="pdf")
 
 
 def validate_pdf(path: str | Path, max_pages: int = 500) -> int:
-    # Cheap checks before parsing: opens, not password-protected, has pages, within the page limit.
     try:
         doc = _open(path)
     except Exception as exc:

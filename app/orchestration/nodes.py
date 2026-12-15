@@ -1,16 +1,3 @@
-# Graph nodes. Each node takes the state and returns a partial update.
-#
-# | node      | responsibility                                         |
-# |-----------|--------------------------------------------------------|
-# | analyze   | classify intent, plan retrieval (QueryRouter)           |
-# | retrieve  | hybrid search + RRF + rerank + context assembly         |
-# | grade     | deterministic evidence-quality grade from rerank scores |
-# | rewrite   | improve a weak query (keyword rewrite, optional LLM)    |
-# | generate  | grounded answer with [S#] citations (or degraded mode)  |
-# | verify    | structural / evidence / coverage verification           |
-# | refuse    | out-of-scope answer without spending an LLM call        |
-# | finalize  | clean answer, build citations, set status               |
-
 from __future__ import annotations
 
 import asyncio
@@ -41,7 +28,6 @@ log = get_logger(__name__)
 
 
 def timed(name: str):
-    # Record node latency (accumulated when a node runs more than once) and a trace entry.
 
     def decorator(fn):
         @functools.wraps(fn)

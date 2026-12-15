@@ -1,36 +1,3 @@
-# Fine-tune the BGE embedder (contrastive) or the cross-encoder reranker on your own documents.
-#
-#     pip install -r requirements-train.txt
-#     PDF=evaluation/docs/Compiler_Design_Module_III_PYQ_Session_and_Practice_Solved.pdf
-#     python -m training.finetune synth   --pdf $PDF --model qwen/qwen3.8-27b
-#     python -m training.finetune mine    --pdf $PDF
-#     python -m training.finetune train   --target embedder            # or: --target reranker
-#     python -m training.finetune compare --pdf $PDF --target embedder
-#
-# What makes the result honest:
-#
-# 1. synth  An LLM writes questions for each chunk, in its own words. Chunks on
-#           the pages that answer any TEST-split question in evaluation/dataset.json
-#           are skipped, so training never sees the passages the final test asks about.
-# 2. mine   Hard negatives: the chunks the base embedder ranks highest that are
-#           not the positive and not on the same page (a chunk on the same page
-#           may also answer the question: treating it as wrong would teach the
-#           model the wrong thing).
-# 3. train  embedder: MultipleNegativesRankingLoss, a contrastive (InfoNCE)
-#           loss: each question's positive must score above its hard negative
-#           and above every other passage in the batch.
-#           reranker: binary cross-entropy on (question, passage, 1 or 0).
-#           A 10% validation split (by chunk, so no chunk is in both) is scored
-#           every epoch, and the epoch with the lowest validation loss is kept:
-#           with a few hundred questions, overfitting starts within 2-3 epochs.
-# 4. compare  Base against fine-tuned model on the human-written questions of
-#           the test split, question by question, with a paired bootstrap
-#           interval on the difference. Synthetic questions are never used to
-#           report the result.
-#
-# Training on CPU is slow for bge-large (~335M parameters): start with
-# --epochs 1 and --max-seq-length 256; a GPU (e.g. a free Colab T4) is much faster.
-
 from __future__ import annotations
 
 import argparse
@@ -48,6 +15,7 @@ from app.ingestion.metadata import Chunk
 from app.ingestion.pdf_parser import parse_pdf
 from app.ingestion.pipeline import document_id_for, sha256_file
 from evaluation.data import load_dataset
+
 
 _DESCRIPTION = (
     "Fine-tune the BGE embedder (contrastive) or the cross-encoder reranker on your own documents.\n"
@@ -106,7 +74,6 @@ SYNTH_PROMPT = (
 
 # chunks
 def load_chunks(pdfs: list[Path]) -> list[Chunk]:
-    # The same chunks the app indexes (same parser, chunker and settings), without embedding them.
     s = get_settings()
     chunker = Chunker(s.chunk_strategy, s.chunk_size, s.chunk_overlap, s.parent_chunk_size, s.min_chunk_chars,
                       s.embedding_model)
@@ -119,7 +86,6 @@ def load_chunks(pdfs: list[Path]) -> list[Chunk]:
 
 
 def guarded_pages(dataset: list[dict], pdf_names: list[str]) -> set[tuple[str, int]]:
-    # (document, page) pairs that answer a test-split question: never used for training.
     guarded = set()
     for item in dataset:
         if item.get("split") != "test" or not item.get("answerable"):
@@ -180,7 +146,6 @@ async def synthesize(chunks: list[Chunk], guarded: set, llm, model: str | None, 
 # 2. hard negatives
 def mine_negatives(queries: list[dict], chunks: list[Chunk], embedder, n_negatives: int = 3,
                    guarded: set | None = None) -> list[dict]:
-    # For each (query, positive chunk): the top-ranked chunks that are neither the positive nor on its page.
     guarded = guarded or set()
     by_id = {c.chunk_id: c for c in chunks}
     queries = [q for q in queries if q["chunk_id"] in by_id]
@@ -207,7 +172,6 @@ def mine_negatives(queries: list[dict], chunks: list[Chunk], embedder, n_negativ
 
 
 def split_by_chunk(rows: list[dict], val_share: float = 0.1, seed: int = 0) -> tuple[list[dict], list[dict]]:
-    # Train/validation split by positive chunk, so no chunk appears on both sides.
     chunk_ids = sorted({r["chunk_id"] for r in rows})
     random.Random(seed).shuffle(chunk_ids)
     n_val = max(1, round(len(chunk_ids) * val_share)) if len(chunk_ids) > 1 else 0
@@ -217,7 +181,6 @@ def split_by_chunk(rows: list[dict], val_share: float = 0.1, seed: int = 0) -> t
 
 # 3. training
 def resolve_device(device: str) -> str:
-    # 'auto' -> 'cuda' when a GPU is available (e.g. Colab), else 'cpu'.
     if device != "auto":
         return device
     import torch

@@ -1,5 +1,3 @@
-# Retry with exponential backoff + jitter (tenacity), honouring Retry-After.
-
 from __future__ import annotations
 
 import asyncio
@@ -37,7 +35,6 @@ async def retry_async(
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     on_retry: Callable[[int, BaseException], None] | None = None,
 ) -> tuple[T, int]:
-    # Run ``fn`` with retries. Returns (result, attempts_used).
 
     def wait(state) -> float:
         exc = state.outcome.exception() if state.outcome else None

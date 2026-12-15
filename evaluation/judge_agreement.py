@@ -1,23 +1,3 @@
-# Check the LLM judge against your own labels.
-#
-# An LLM judge is only worth quoting if it agrees with a careful human. Three steps:
-#
-# 1. export   answers to a CSV for hand labelling (judge verdicts are NOT shown,
-#             so they cannot anchor you):
-#               python -m evaluation.judge_agreement export --results evaluation/results/v2.json evaluation/results/v2b.json --n 50
-# 2. label    one answer at a time in the terminal, one key each (saved after every answer;
-#             quit and come back any time; the judge's verdicts are never shown):
-#               python -m evaluation.judge_agreement label --labels evaluation/results/labels_final.csv
-#             Or open the CSV in Excel and fill human_verdict with correct, partial or wrong.
-#             Then let the judge grade the same rows:
-#               python -m evaluation.judge_agreement judge --judge-model qwen/qwen3.8-27b
-# 3. score    agreement between you and the judge:
-#               python -m evaluation.judge_agreement score
-#
-# Reported: exact agreement, Cohen's kappa (agreement corrected for chance), the
-# confusion matrix, and agreement on the binary question "fully correct or not".
-# Rough reading of kappa: < 0.4 poor, 0.4-0.6 moderate, 0.6-0.8 substantial, > 0.8 strong.
-
 from __future__ import annotations
 
 import argparse
@@ -37,7 +17,6 @@ FIELDS = ["key", "id", "question", "pdf_pages", "reference_answer", "answer", "h
 
 
 def export_rows(results_files: list[Path], dataset: dict[str, dict], n: int, seed: int = 0) -> list[dict]:
-    # Answered, answerable questions from one or more evaluate.py result files (one row per run x question).
     pool = []
     for path in results_files:
         for row in json.loads(path.read_text(encoding="utf-8"))["rows"]:
@@ -108,7 +87,6 @@ def _show(title: str, text: str, width: int) -> None:
 
 
 def label_rows(rows: list[dict], path: Path, ask=input) -> int:
-    # Label rows in the terminal, one at a time, saving after each. Returns how many were labelled.
     width = max(60, min(110, shutil.get_terminal_size((100, 30)).columns - 2))
     todo = [r for r in rows if r.get("human_verdict", "").strip() not in LABELS]
     done_before = len(rows) - len(todo)

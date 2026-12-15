@@ -1,11 +1,3 @@
-# Structured JSON logging with a per-request id.
-#
-# Usage:
-#     log = get_logger(__name__)
-#     log.info("query_completed", extra={"fields": {"total_latency_ms": 1800}})
-#
-# Never put API keys, document text or conversation content in ``fields``.
-
 from __future__ import annotations
 
 import json

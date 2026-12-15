@@ -1,8 +1,3 @@
-# Retrieval and answer metrics.
-#
-# Relevance is judged at chunk level when ``relevant_chunk_ids`` is labelled,
-# otherwise at page level using ``expected_pages``.
-
 from __future__ import annotations
 
 from typing import Sequence
@@ -57,10 +52,6 @@ def mean(values: Sequence[float | None]) -> float | None:
 def bootstrap_ci(
     values: Sequence[float | None], n_resamples: int = 2000, alpha: float = 0.05, seed: int = 0
 ) -> tuple[float, float] | None:
-    # Percentile bootstrap confidence interval for the mean (resampling questions).
-    #
-    # With 15–50 questions the interval is wide; report it next to the mean so a
-    # difference between two configurations is not read as real when it is noise.
     clean = np.asarray([v for v in values if v is not None], dtype=float)
     if clean.size == 0:
         return None
@@ -76,11 +67,6 @@ def bootstrap_ci(
 def paired_bootstrap_diff(
     before: Sequence[float], after: Sequence[float], n_resamples: int = 2000, alpha: float = 0.05, seed: int = 0
 ) -> dict | None:
-    # Mean of (after - before) over the same questions, with a percentile bootstrap interval.
-    #
-    # Comparing two systems on the same questions, the per-question difference is
-    # much less noisy than two separate intervals: if this interval excludes 0,
-    # the change is unlikely to be noise.
     pairs = np.asarray([(b, a) for b, a in zip(before, after) if a is not None and b is not None], dtype=float)
     if pairs.size == 0:
         return None

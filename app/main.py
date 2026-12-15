@@ -1,12 +1,3 @@
-# FastAPI application.
-#
-# Run locally:   uvicorn app.main:app --reload --port 8005
-# Then open:     http://127.0.0.1:8005
-#
-# Security fix vs v1: v1 mounted ``StaticFiles(directory=".")`` at "/", which
-# served the project's own source files – including the hard-coded API keys –
-# to anyone who requested e.g. ``/llm_client.py``. Only ``static/`` is served now.
-
 from __future__ import annotations
 
 import asyncio
@@ -34,7 +25,6 @@ _REQUEST_ID = re.compile(r"^[A-Za-z0-9_-]{6,64}$")
 
 
 async def seed_documents(container: Container) -> list[str]:
-    # Ingest SEED_PDFS that are not in the store yet (idempotent: same file, same id).
     seeded = []
     for raw in container.settings.seed_pdfs:
         path = Path(raw)
@@ -52,7 +42,6 @@ async def seed_documents(container: Container) -> list[str]:
 
 
 async def purge_expired_documents(container: Container, now: datetime | None = None) -> list[str]:
-    # Delete visitors' documents older than VISITOR_DOCUMENT_TTL_HOURS. Seed/demo and API-key documents stay.
     hours = container.settings.visitor_document_ttl_hours
     if hours <= 0:
         return []

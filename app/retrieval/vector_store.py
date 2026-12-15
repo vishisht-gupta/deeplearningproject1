@@ -1,12 +1,3 @@
-# Vector store backends behind one interface.
-#
-# * ``PineconeVectorStore`` – production backend (your existing index).
-# * ``LocalVectorStore``    – persistent NumPy store for local dev, tests and
-#                             retrieval experiments, so nothing pollutes Pinecone.
-#
-# Search returns chunk ids + scores only; chunk text always comes from the
-# DocumentStore, so a stale vector can never produce an un-citable chunk.
-
 from __future__ import annotations
 
 import json

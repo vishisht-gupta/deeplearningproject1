@@ -1,5 +1,3 @@
-# Graph-level behaviour: routing, bounded loops, refusal, degraded mode.
-
 from __future__ import annotations
 
 from app.generation.prompt_builder import REFUSAL_TEXT, build_messages
@@ -77,7 +75,6 @@ def test_prompt_contains_numbered_sources_history_and_injection_guard(container)
 
 
 async def test_llm_outage_after_weak_retrieval_refuses_instead_of_showing_passages(container, pdf_path, fake_llm):
-    # During an LLM outage, passages are shown only after a confident retrieval; after a weak one, refuse.
     await _ingest(container, pdf_path)
     container.settings.retrieval_good_score = 1.01  # nothing can grade "good", so on-topic retrieval grades "weak"
     fake_llm.script = [AuthError()]

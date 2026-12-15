@@ -1,5 +1,3 @@
-# The CI retrieval gate passes on the current code and fails if the glued-words parser bug comes back.
-
 from __future__ import annotations
 
 import json

@@ -1,5 +1,3 @@
-# Prompt-injection harness: attacks reach the model, obeying is detected, the output guard blocks exfiltration.
-
 from __future__ import annotations
 
 from evaluation import injection

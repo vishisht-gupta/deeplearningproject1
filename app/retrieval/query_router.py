@@ -1,21 +1,3 @@
-# Rule-based query classification and retrieval planning (no LLM call).
-#
-# | type        | example                          | strategy                                   |
-# |-------------|----------------------------------|--------------------------------------------|
-# | simple      | "What is CNN?"                   | standard hybrid retrieval                   |
-# | comparison  | "Compare CNN and ViT"            | multi-query: one sub-query per entity       |
-# | technical   | "Explain equation 4"             | keyword-weighted fusion (BM25 x2)           |
-# | summary     | "Summarize the document"         | hierarchical: section representatives       |
-# | multi_part  | "What is X? How is Y computed?"  | one sub-query per part, each part covered   |
-#
-# Multi-part questions are split by rules (several question marks, "(a) … (b) …",
-# "…, and how/why/which …"); an optional LLM step (ENABLE_LLM_DECOMPOSITION) can
-# split complex questions the rules miss.
-#
-# Out-of-scope questions ("capital of France?") are not detected by rules:
-# they are refused after retrieval when no chunk clears the rerank threshold,
-# which avoids an extra LLM call and works for any document collection.
-
 from __future__ import annotations
 
 import re
@@ -96,7 +78,6 @@ def extract_comparison_entities(query: str) -> list[str]:
 
 
 def split_multi_part(query: str, max_parts: int = 4) -> list[str]:
-    # Split a question that asks several things into its parts; [] when it asks one thing.
     def keep(parts: list[str]) -> list[str]:
         parts = [_strip(p) for p in parts]
         parts = [p for p in parts if len(p.split()) >= 3]
@@ -122,7 +103,6 @@ _SUBJECT = re.compile(r"^(?:what|who)\s+(?:is|are|was|were)\s+(?:an?\s+|the\s+)?
 
 
 def _resolve_it(parts: list[str]) -> list[str]:
-    # 'What is a DAG' + 'how is it built' -> 'how is a DAG built': each part must stand alone for retrieval.
     if not parts:
         return parts
     match = _SUBJECT.match(parts[0])
@@ -198,7 +178,6 @@ class QueryRouter:
 
 
 def keyword_rewrite(query: str) -> str:
-    # Deterministic fallback rewrite: drop question scaffolding, keep content words.
     from app.retrieval.bm25_retriever import tokenize
 
     scaffolding = {"explain", "describe", "tell", "define", "definition", "mean", "means", "meaning", "please", "give"}
@@ -207,7 +186,6 @@ def keyword_rewrite(query: str) -> str:
 
 
 def plan_from_parts(plan: QueryPlan, parts: list[str]) -> QueryPlan:
-    # Turn a plan into a multi-part plan from sub-questions found elsewhere (e.g. by the LLM decomposition step).
     parts = [p.strip() for p in parts if p and p.strip()][:4]
     if len(parts) < 2:
         return plan

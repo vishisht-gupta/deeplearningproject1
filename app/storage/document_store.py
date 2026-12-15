@@ -1,20 +1,3 @@
-# Persistent, document-aware corpus store.
-#
-# This is the source of truth for every chunk that has been ingested. BM25 is
-# rebuilt from it, citations are verified against it, and parent chunks are
-# looked up in it. It fixes the v1 bug where ``all_chunks = new_chunks`` wiped
-# the BM25 corpus on every upload and lost it on every restart.
-#
-# Storage format (``data/processed``):
-#     registry.json  – documents + monotonically increasing ``corpus_version``
-#     chunks.jsonl   – one Chunk per line
-#     parents.jsonl  – one ParentChunk per line
-#
-# Writes are atomic (temp file + ``os.replace``). Other processes pick up
-# changes through ``reload_if_changed`` (registry mtime check). The full-file
-# rewrite is fine up to tens of thousands of chunks; beyond that move this to
-# SQLite/Postgres behind the same interface.
-
 from __future__ import annotations
 
 import json
@@ -104,7 +87,6 @@ class DocumentStore:
         self._seen_mtime = self._registry_mtime()
 
     def reload_if_changed(self) -> bool:
-        # Reload when another process changed the store. Returns True if reloaded.
         with self._lock:
             mtime = self._registry_mtime()
             if mtime != self._seen_mtime:
@@ -131,7 +113,6 @@ class DocumentStore:
             self._persist()
 
     def add_chunks(self, document_id: str, chunks: Iterable[Chunk]) -> None:
-        # Append chunks (e.g. image descriptions) to an existing document.
         with self._lock:
             record = self._documents.get(document_id)
             if record is None:
@@ -156,7 +137,6 @@ class DocumentStore:
         return removed
 
     def remove_document(self, document_id: str) -> list[str]:
-        # Delete a document; returns the chunk ids so the vector store can delete them too.
         with self._lock:
             if document_id not in self._documents:
                 return []
@@ -177,7 +157,6 @@ class DocumentStore:
         return self._documents.get(document_id)
 
     def list_documents(self, owner: str | None = None) -> list[DocumentRecord]:
-        # All documents, or only those uploaded by ``owner`` (tenant isolation).
         with self._lock:
             docs = [d for d in self._documents.values() if owner is None or d.owner == owner]
             return sorted(docs, key=lambda d: d.created_at)
@@ -190,7 +169,6 @@ class DocumentStore:
         return [d.document_id for d in self.list_documents(owner)]
 
     def visible_documents(self, owner: str, shared_owner: str | None = None) -> list[DocumentRecord]:
-        # ``owner``'s documents plus, when given, the read-only documents of ``shared_owner``.
         with self._lock:
             docs = [d for d in self._documents.values() if d.owner == owner or (shared_owner and d.owner == shared_owner)]
             return sorted(docs, key=lambda d: d.created_at)

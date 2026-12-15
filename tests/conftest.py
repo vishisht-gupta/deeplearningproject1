@@ -1,6 +1,3 @@
-# Shared fixtures. Fakes replace every network/heavy dependency so the suite
-# runs offline in seconds: no Groq, Pinecone, Redis, torch or model downloads.
-
 from __future__ import annotations
 
 import hashlib
@@ -21,7 +18,6 @@ from app.retrieval.bm25_retriever import tokenize
 
 
 class FakeEmbedder:
-    # Deterministic hashed bag-of-words embeddings (cosine ≈ word overlap).
 
     model_name = "fake-embedder"
     dimension = 256
@@ -42,7 +38,6 @@ class FakeEmbedder:
 
 
 class FakeReranker:
-    # Score = share of query content words present in the passage.
 
     def __init__(self) -> None:
         self.calls = 0
@@ -57,7 +52,6 @@ _SOURCE = re.compile(r"\[(S\d+)\][^\n]*\n<<<\n(.*?)\n>>>", re.S)
 
 
 class FakeChatProvider:
-    # Answers with the first sentence of the first source, cited. Scriptable.
 
     def __init__(self, script: list | None = None) -> None:
         self.script = list(script or [])

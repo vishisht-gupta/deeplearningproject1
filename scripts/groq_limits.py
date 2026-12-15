@@ -1,13 +1,3 @@
-# Check whether Groq will accept requests again, and when the limits reset.
-#
-#     python -m scripts.groq_limits                         # LLM_MODEL from .env and the qwen judge
-#     python -m scripts.groq_limits --models openai/gpt-oss-120b
-#
-# Sends one tiny request per model (a few tokens) and prints Groq's rate-limit
-# headers, or, if the request is refused, Groq's own message, which says which
-# limit was hit (per minute or per day) and how long to wait. The API key is
-# never printed.
-
 from __future__ import annotations
 
 import argparse
@@ -15,6 +5,7 @@ import argparse
 import httpx
 
 from app.config import get_settings
+
 
 _DESCRIPTION = (
     "Check whether Groq will accept requests again, and when the limits reset.\n"

@@ -1,17 +1,3 @@
-# Page rendering + visual-page selection for multimodal ingestion.
-#
-# v1 rendered *every* page at 300 DPI and sent it to the vision model
-# sequentially. Here we:
-#
-# * only send pages that actually contain visual content (``auto`` mode):
-#   embedded images, many vector drawings (charts/diagrams) or almost no
-#   extractable text (scanned pages),
-# * render at a lower DPI capped to the vision model's useful resolution and
-#   encode as JPEG (Groq rejects base64 images over 4 MB),
-# * keep the rendered page on disk so citations can link to the original
-#   visual, not only to the generated description,
-# * run optional local OCR (``pytesseract``) when it is installed.
-
 from __future__ import annotations
 
 import logging
@@ -46,7 +32,6 @@ def select_visual_pages(
 
 
 def render_page_jpeg(pdf_path: str | Path, page_number: int, dpi: int = 150, max_side: int = 1568) -> bytes:
-    # Render a 1-based page to JPEG bytes, downscaling until it fits the API limit.
     with fitz.open(pdf_path) as doc:
         page = doc[page_number - 1]
         longest = max(page.rect.width, page.rect.height) or 1.0
@@ -70,7 +55,6 @@ def save_page_image(data: bytes, images_dir: Path, document_id: str, page_number
 
 
 def ocr_image(data: bytes) -> str | None:
-    # Best-effort OCR. Returns None when pytesseract/tesseract is not available.
     try:
         import io
 

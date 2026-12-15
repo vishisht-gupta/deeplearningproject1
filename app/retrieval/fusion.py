@@ -1,13 +1,3 @@
-# Rank fusion.
-#
-# Reciprocal Rank Fusion (Cormack et al., 2009):
-#
-#     RRF(d) = Σ_r  w_r / (k + rank_r(d))        (rank is 1-based)
-#
-# It only uses ranks, so it is robust to BM25 scores and cosine similarities
-# living on completely different scales – which is exactly why v1's
-# "append and dedupe" merge was not a real fusion.
-
 from __future__ import annotations
 
 from typing import Hashable, Sequence, TypeVar
@@ -41,7 +31,6 @@ def reciprocal_rank_fusion(
 
 
 def append_fusion(ranked_lists: Sequence[Sequence[T]]) -> list[tuple[T, float]]:
-    # The v1 strategy (concatenate + dedupe). Kept only as an experiment baseline.
     seen: set[T] = set()
     out: list[tuple[T, float]] = []
     for ranking in ranked_lists:

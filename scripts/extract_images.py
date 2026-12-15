@@ -1,7 +1,3 @@
-# Render the visual pages of a PDF to JPEG (replaces v1's test_extractor.py).
-#
-# python -m scripts.extract_images paper.pdf --out extracted_images --mode auto
-
 from __future__ import annotations
 
 import argparse
@@ -10,12 +6,12 @@ from pathlib import Path
 from app.ingestion.image_extractor import render_page_jpeg, select_visual_pages
 from app.ingestion.pdf_parser import parse_pdf
 
+
 _DESCRIPTION = (
     "Render the visual pages of a PDF to JPEG (replaces v1's test_extractor.py).\n"
     "\n"
     "python -m scripts.extract_images paper.pdf --out extracted_images --mode auto\n"
 )
-
 
 
 def main() -> None:

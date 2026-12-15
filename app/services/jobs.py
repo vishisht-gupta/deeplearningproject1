@@ -1,17 +1,3 @@
-# Background ingestion jobs.
-#
-# ``POST /api/documents?background=true`` validates and saves the upload, then
-# returns 202 with a job id at once; a small pool of workers parses, chunks and
-# embeds the PDF, and ``GET /api/jobs/{job_id}`` reports progress. A 300-page
-# PDF no longer holds an HTTP request open for minutes, and uploads queue
-# instead of piling onto the CPU.
-#
-# Job status is stored in the key-value store (Redis when configured), with a
-# TTL, and scoped to the tenant. The queue itself lives in this process: a
-# restart drops queued jobs, and several replicas each run their own workers.
-# For durable, multi-replica jobs, move the queue to Redis (arq, RQ or Celery)
-# behind the same submit/get interface.
-
 from __future__ import annotations
 
 import asyncio
@@ -28,7 +14,6 @@ log = get_logger(__name__)
 
 
 class QueueFullError(Exception):
-    # Too many uploads waiting; the client should retry later.
     pass
 
 
@@ -117,7 +102,6 @@ class IngestJobs:
             job.path.unlink(missing_ok=True)
 
     async def join(self) -> None:
-        # Wait until every queued job has finished (tests, graceful shutdown).
         await self._queue.join()
 
     async def stop(self) -> None:

@@ -1,18 +1,3 @@
-# Load test a running DocuMind API, and find where it breaks.
-#
-#     # one fixed level
-#     python -m scripts.benchmark --url http://127.0.0.1:8005/api --concurrency 5 --requests 50
-#
-#     # ramp: 1, 2, 4, 8, 16 concurrent users, 20 requests each; stop at the first
-#     # level whose p95 latency exceeds the SLO or whose error rate exceeds 1%
-#     python -m scripts.benchmark --ramp 1,2,4,8,16 --requests 20 --slo-p95-ms 20000 --unique
-#
-# Reports per level: success rate, HTTP and answer-status breakdown, p50/p95/p99
-# latency, throughput, and the server's cache hit rate. "degraded" answers count
-# as failures: the LLM was unavailable (often the provider's rate limit), so the
-# user did not get a real answer. Results are saved to evaluation/results/.
-# Questions come from evaluation/dataset.json; --unique defeats the answer cache.
-
 from __future__ import annotations
 
 import argparse
@@ -26,6 +11,7 @@ from pathlib import Path
 
 import httpx
 import numpy as np
+
 
 _DESCRIPTION = (
     "Load test a running DocuMind API, and find where it breaks.\n"
@@ -100,7 +86,6 @@ async def run_level(client, url, questions, concurrency: int, requests: int, uni
 
 
 def breaks(level: dict, slo_p95_ms: float | None, max_error_rate: float) -> str | None:
-    # Why this level counts as broken, or None.
     if level["success_rate"] is not None and 1 - level["success_rate"] > max_error_rate:
         return f"error rate {1 - level['success_rate']:.0%} > {max_error_rate:.0%}"
     if slo_p95_ms and level["p95_ms"] > slo_p95_ms:

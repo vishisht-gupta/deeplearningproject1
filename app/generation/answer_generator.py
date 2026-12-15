@@ -70,11 +70,6 @@ _STOP = frozenset("a an the of in on at to for and or is are was were be by with
 
 
 def _relevant_sentences(text: str, query: str, keep: int) -> str:
-    # Up to `keep` sentences of a passage that share words with the question, in their original order.
-    #
-    # Quoting only these (not the whole passage) keeps unrelated sentences, such as
-    # instructions planted in a document, out of the degraded answer. Returns "" when
-    # no sentence shares a word with the question.
     terms = {w for w in _WORD.findall(query.lower()) if w not in _STOP}
     if not terms:
         return text
@@ -86,9 +81,6 @@ def _relevant_sentences(text: str, query: str, keep: int) -> str:
 
 def extractive_fallback(contexts: Sequence[ContextItem], max_sources: int = 3, max_chars: int = 400,
                         query: str | None = None, sentences_per_source: int = 2) -> str:
-    # Degraded answer when the LLM is unavailable: quote the best passages with citations.
-    #
-    # With the question given, each passage is cut to its most question-relevant sentences.
     if not contexts:
         return REFUSAL_TEXT
     lines = ["The language model is temporarily unavailable. The most relevant passages are:"]

@@ -1,10 +1,3 @@
-# Cross-encoder reranking with calibrated [0, 1] scores.
-#
-# v1 compared ``CrossEncoder.predict`` output against 0.5 without knowing
-# whether it was a logit or a probability (it depends on the
-# sentence-transformers version). Here we always request raw logits and apply
-# the sigmoid ourselves, so thresholds mean the same thing everywhere.
-
 from __future__ import annotations
 
 import inspect

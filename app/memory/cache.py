@@ -1,14 +1,3 @@
-# Exact-query answer cache (semantic caching is a later phase – see README).
-#
-# The key includes everything that can change the answer, so a cached answer is
-# never served after the corpus, model or prompt changes, and never across
-# tenants:
-#
-#     sha256(tenant | normalized query | document scope | corpus_version | model | prompt_version)
-#
-# Follow-up questions ("what about its variance?") depend on conversation
-# history and are never cached.
-
 from __future__ import annotations
 
 import hashlib

@@ -1,15 +1,3 @@
-# Hybrid retrieval pipeline.
-#
-# query plan -+- dense  (top 20 per retrieval query)
-#             +- BM25   (top 20 per retrieval query)
-#             +- overview (summary queries only)
-#                    |
-#                  RRF  (weighted by query type)  → top 15 candidates
-#                    |
-#              cross-encoder rerank  → top 5 (8 for summaries)
-#                    |
-#       context assembly (parent expansion, char budget, [S1..Sn])
-
 from __future__ import annotations
 
 import logging
@@ -50,7 +38,6 @@ class HybridRetriever:
 
     # stages
     def _overview(self, document_ids: Sequence[str] | None, limit: int = 12) -> list[Chunk]:
-        # Section representatives spread over the document (hierarchical retrieval).
         chunks = [c for c in self.documents.all_chunks(document_ids) if c.modality == "text"]
         if not chunks:
             return []

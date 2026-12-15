@@ -1,10 +1,3 @@
-# Async circuit breaker.
-#
-# CLOSED --(N consecutive failures)--> OPEN --(recovery period)--> HALF_OPEN
-#    ^                                                        |
-#    +--------------(trial call succeeds)---------------------+
-#                    (trial call fails → OPEN again)
-
 from __future__ import annotations
 
 import asyncio

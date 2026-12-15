@@ -1,26 +1,3 @@
-# End-to-end evaluation of the full RAG pipeline (retrieval + generation + verification).
-#
-# Usage:
-#     python -m evaluation.evaluate --pdf path/to/statistics.pdf
-#     python -m evaluation.evaluate --pdf statistics.pdf --suggest-labels     # help label expected_pages
-#     python -m evaluation.evaluate --pdf statistics.pdf --judge              # + LLM-judge faithfulness
-#     python -m evaluation.evaluate --pdf statistics.pdf --tag baseline       # save as results/baseline.json
-#
-# Metrics
-#   retrieval   Recall@K, Precision@K, MRR (on labelled questions)
-#   generation  answer_similarity (embedding cosine to expected answer),
-#               citation_coverage, citation_support (deterministic verifier),
-#               citation_page_accuracy (cited page ∈ expected_pages),
-#               judge_faithfulness (optional LLM judge – treat as a noisy signal)
-#   behaviour   refusal accuracy on unanswerable questions, false-refusal rate
-#   cost/speed  latency p50/p95/p99, tokens per answer
-#
-# What changed vs v1's evaluate_rag.py: v1's "faithfulness" was the max cosine
-# between the whole answer and any chunk, and its "relevancy" compared the
-# answer to a hand-written reference. Neither measured grounding or retrieval.
-# Results are also exported in Ragas' column format so you can run Ragas on
-# the same outputs (see README).
-
 from __future__ import annotations
 
 import argparse
@@ -50,6 +27,7 @@ from evaluation.data import (
 )
 from evaluation.metrics import bootstrap_ci, mean, percentiles, precision_at_k, recall_at_k, reciprocal_rank
 
+
 _DESCRIPTION = (
     "End-to-end evaluation of the full RAG pipeline (retrieval + generation + verification).\n"
     "\n"
@@ -63,8 +41,8 @@ _DESCRIPTION = (
     "  retrieval   Recall@K, Precision@K, MRR (on labelled questions)\n"
     "  generation  answer_similarity (embedding cosine to expected answer),\n"
     "              citation_coverage, citation_support (deterministic verifier),\n"
-    "              citation_page_accuracy (cited page \u2208 expected_pages),\n"
-    "              judge_faithfulness (optional LLM judge \u2013 treat as a noisy signal)\n"
+    "              citation_page_accuracy (cited page ∈ expected_pages),\n"
+    "              judge_faithfulness (optional LLM judge – treat as a noisy signal)\n"
     "  behaviour   refusal accuracy on unanswerable questions, false-refusal rate\n"
     "  cost/speed  latency p50/p95/p99, tokens per answer\n"
     "\n"
@@ -94,8 +72,6 @@ JUDGE_PROMPT = (
 async def judge_faithfulness(
     container: Container, answer: str, contexts: list[str], judge_model: str | None = None
 ) -> float | None:
-    # LLM-judge faithfulness. Pass a judge_model different from the generator:
-    # a model grading its own answers tends to be lenient (self-preference bias).
     if not container.llm.configured or is_refusal(answer):
         return None
     prompt = JUDGE_PROMPT.format(context="\n---\n".join(contexts)[:12000], answer=answer)

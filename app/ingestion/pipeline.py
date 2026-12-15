@@ -1,13 +1,3 @@
-# Document ingestion: parse → chunk → embed → index → (optional) visual pages.
-#
-# * idempotent: the document id is derived from the file's SHA-256, so
-#   re-uploading the same PDF is a no-op unless ``force=True``;
-# * atomic: if the vector upsert fails, partially written vectors are deleted
-#   and nothing is registered (v1 silently skipped failed batches);
-# * CPU-heavy steps run in worker threads so the event loop stays responsive;
-# * visual pages are described with bounded concurrency and indexed as
-#   ``modality="image"`` chunks that keep a link to the rendered page.
-
 from __future__ import annotations
 
 import asyncio
@@ -43,12 +33,6 @@ def sha256_file(path: Path) -> str:
 
 
 def document_id_for(sha256: str, owner: str = "default") -> str:
-    # Stable 16-hex document id.
-    #
-    # The default tenant keeps the v2 id (first 16 hex of the file hash), so
-    # existing data stays valid. Other tenants get an id derived from tenant +
-    # hash: two tenants uploading the same file get separate documents, and one
-    # tenant deleting it never removes the other's copy.
     if owner == "default":
         return sha256[:16]
     return hashlib.sha256(f"{owner}:{sha256}".encode()).hexdigest()[:16]

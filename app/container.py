@@ -1,5 +1,3 @@
-# Dependency wiring. Everything is built once at startup; tests inject fakes.
-
 from __future__ import annotations
 
 import asyncio

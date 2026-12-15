@@ -1,12 +1,3 @@
-# Persistent, document-aware BM25.
-#
-# The corpus lives in the DocumentStore (persisted, supports incremental
-# ingestion and deletion). The in-memory BM25 index is rebuilt lazily whenever
-# the store's ``corpus_version`` changes – including changes made by another
-# worker process. Rebuilding is O(corpus) and takes milliseconds for a few
-# thousand chunks, so persisting the index itself is not worth the complexity
-# at this scale.
-
 from __future__ import annotations
 
 import re

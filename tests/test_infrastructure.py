@@ -204,7 +204,6 @@ def test_daily_quota_is_not_retried_and_error_text_is_log_safe():
 
 
 class ModelAwareProvider:
-    # Fails for the listed models with the given error; answers for others. Records which models were called.
 
     def __init__(self, failing: dict) -> None:
         self.failing, self.calls = failing, []

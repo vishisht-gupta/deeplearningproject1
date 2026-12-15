@@ -1,10 +1,3 @@
-# Session-isolated, bounded conversation memory.
-#
-# Key: ``conv:{tenant}:{session_id}`` with a sliding TTL. Only the last N turns
-# are stored; older turns are compressed into a short "earlier topics" list
-# (deterministic summarisation – no extra LLM call), and stored answers are
-# truncated so history can never blow up the prompt.
-
 from __future__ import annotations
 
 import json

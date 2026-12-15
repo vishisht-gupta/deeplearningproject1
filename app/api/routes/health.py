@@ -14,13 +14,11 @@ router = APIRouter(tags=["health"])
 
 @router.get("/health")
 async def health():
-    # Liveness: the process is up.
     return {"status": "ok"}
 
 
 @router.get("/ready")
 async def ready(container: Container = Depends(get_container)):
-    # Readiness: dependencies reachable and configured.
     checks: dict[str, dict] = {}
     try:
         checks["vector_store"] = await asyncio.wait_for(asyncio.to_thread(container.vector_store.health), 5)
@@ -35,7 +33,6 @@ async def ready(container: Container = Depends(get_container)):
 
 @router.get("/limits")
 async def limits(request: Request, container: Container = Depends(get_container)):
-    # What this deployment allows, and how many questions the caller has left today (for the UI).
     s = container.settings
     out = {
         "public_mode": s.public_mode,

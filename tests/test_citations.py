@@ -88,7 +88,6 @@ def test_refusal_passes_and_remove_mode_drops_unsupported():
 
 
 def test_old_parser_bug_is_gone():
-    # v1 crashed with AttributeError: 'set' object has no attribute 'append' on any cited answer.
     report = validator().validate("Variance is the average of the squared differences [S1].", CONTEXTS)
     assert build_citations(report, CONTEXTS)
 

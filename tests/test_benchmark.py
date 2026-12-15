@@ -1,5 +1,3 @@
-# Load-test ramp logic, run against the real app with fake models.
-
 from __future__ import annotations
 
 import httpx

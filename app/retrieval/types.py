@@ -14,7 +14,6 @@ class ScoredChunk:
 
 @dataclass
 class ContextItem:
-    # One numbered source block shown to the LLM and cited as [S<n>].
 
     source_id: str
     chunk: Chunk

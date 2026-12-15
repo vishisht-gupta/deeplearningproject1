@@ -1,5 +1,3 @@
-# Offline tests for the end-to-end ablation / long-context baseline (fake models and LLM).
-
 from __future__ import annotations
 
 from evaluation import ablation

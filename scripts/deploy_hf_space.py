@@ -1,24 +1,9 @@
-# Deploy the DocuMind backend to a free Hugging Face Docker Space, set up for public use.
-#
-#     pip install huggingface_hub
-#     huggingface-cli login                       # a token with "write" access
-#     python scripts/deploy_hf_space.py --space <hf-user>/documind --cors https://<your-app>.vercel.app
-#
-# What it does:
-#   1. Creates the Space (Docker SDK) if it does not exist.
-#   2. Sets settings from your .env: names containing KEY / TOKEN / SECRET become Space *secrets*
-#      (encrypted, never shown); the rest become plain *variables*. Secret values are never printed.
-#   3. Adds the public multi-user settings (PUBLIC_MODE, daily limits, auto-delete), which override .env.
-#   4. Uploads the code (no .env, data, tests, results, models or zips) with a README that carries the
-#      Space header (sdk: docker, app_port: 8005). Your GitHub README is not changed.
-#
-# Re-run it after every change you want live. Only the changed files are uploaded.
-
 from __future__ import annotations
 
 import argparse
 import sys
 from pathlib import Path
+
 
 _DESCRIPTION = (
     "Deploy the DocuMind backend to a free Hugging Face Docker Space, set up for public use.\n"

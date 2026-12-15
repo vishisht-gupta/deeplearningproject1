@@ -1,5 +1,3 @@
-# Multi-part questions: split by rules (or optionally by the LLM), every part gets evidence, the prompt says so.
-
 from __future__ import annotations
 
 import pytest

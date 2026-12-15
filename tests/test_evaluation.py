@@ -93,7 +93,6 @@ async def test_judge_uses_a_separate_model_when_given(settings):
 
 
 async def test_two_documents_keep_their_page_labels_apart(tmp_path, settings, monkeypatch):
-    # Page 2 of one PDF must not count as page 2 of another; questions are scoped to their document.
     import json
 
     from tests.conftest import PAGES, make_pdf

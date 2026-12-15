@@ -1,5 +1,3 @@
-# Public multi-user mode: one private space per browser, read-only demo documents, daily limits, expiry.
-
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

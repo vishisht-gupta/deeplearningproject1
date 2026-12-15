@@ -84,7 +84,6 @@ async def test_validation_errors(client, tmp_path):
 
 
 async def test_source_files_are_not_served(client):
-    # v1 served the project directory (incl. API keys) as static files.
     assert (await client.get("/app/config.py")).status_code == 404
     assert (await client.get("/.env")).status_code == 404
     assert (await client.get("/")).status_code == 200
@@ -117,7 +116,6 @@ async def test_api_key_and_rate_limit(container, pdf_path):
 
 
 async def test_documents_are_isolated_between_api_keys(container, pdf_path):
-    # Each API key (tenant) sees, queries, deletes and fetches images of only its own documents.
     from pydantic import SecretStr
 
     container.settings.api_keys = [SecretStr("key-alice"), SecretStr("key-bob")]

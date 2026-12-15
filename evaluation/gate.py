@@ -1,17 +1,3 @@
-# Retrieval regression gate for CI.
-#
-# Runs BM25-only retrieval (no model downloads, a few seconds) over the
-# committed evaluation PDF and the labelled questions, and fails when Recall@5
-# or MRR drops below the floors in evaluation/gate.json. It catches regressions
-# in parsing, chunking and keyword search, like the glued-words bug that took
-# Recall@5 from 0.89 to 0.62. Dense retrieval and the reranker need the models
-# and stay in the full evaluation (evaluate.py / experiments.py).
-#
-#     python -m evaluation.gate                # exit code 1 if below the floor
-#
-# Raise the floors when a change genuinely improves retrieval; lowering them
-# needs a reason in the commit message.
-
 from __future__ import annotations
 
 import asyncio
@@ -26,7 +12,6 @@ ROOT = Path(__file__).resolve().parent
 
 
 class HashEmbedder:
-    # Stand-in embedder: only fills the vector index, which BM25-only retrieval never queries.
 
     model_name = "hash-embedder"
     dimension = 64

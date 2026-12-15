@@ -1,15 +1,3 @@
-# LangGraph workflow.
-#
-#     START → analyze → retrieve → grade -+- good --------------> generate -> verify -+- pass -> finalize → END
-#                          ^              +- weak/none (≤1×) -> rewrite -+           +- fail (≤1 regen) -> generate
-#                          +--------------+------------------------------+           +- fail again -> finalize (annotated)
-#                                         +- none after rewrite -> refuse -> finalize
-#     generate -(LLM unavailable)-> finalize (extractive fallback, status=degraded)
-#
-# Retry loops are bounded by MAX_QUERY_REWRITES and MAX_GENERATIONS so a bad
-# query cannot burn tokens indefinitely. Set LANGSMITH_TRACING=true and
-# LANGSMITH_API_KEY to trace each node in LangSmith.
-
 from __future__ import annotations
 
 from langgraph.graph import END, START, StateGraph
@@ -92,9 +80,6 @@ class RAGPipeline:
         return await self.graph.ainvoke(state, config=config)
 
     async def prepare(self, state: RAGState) -> tuple[RAGState, str]:
-        # Run the graph up to generation (used by the streaming endpoint).
-        #
-        # Returns the state and the next step: "generate" or "refuse".
         state = dict(state)
         state.update(await self.nodes.analyze(state))
         while True:

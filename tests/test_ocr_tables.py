@@ -1,5 +1,3 @@
-# Tables become Markdown tables; scanned pages are read with OCR (when an OCR engine is installed).
-
 from __future__ import annotations
 
 import pytest

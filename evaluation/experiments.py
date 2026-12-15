@@ -1,14 +1,3 @@
-# Retrieval experiments: same dataset, different retrieval configurations.
-#
-# Runs retrieval only (no LLM calls, no Pinecone writes – each config gets a
-# temporary local vector store), so it is free and repeatable. Use it to prove
-# whether an upgrade actually helps before claiming it.
-#
-#     python -m evaluation.experiments --pdf statistics.pdf
-#     python -m evaluation.experiments --pdf statistics.pdf --configs baseline_v1 hybrid_rrf_rerank
-#
-# Requires labelled ``expected_pages`` / ``relevant_chunk_ids`` in dataset.json.
-
 from __future__ import annotations
 
 import argparse
@@ -27,10 +16,11 @@ from app.retrieval.vector_store import LocalVectorStore
 from evaluation.data import expected_keys, is_multi_document, load_dataset, page_key, scope
 from evaluation.metrics import bootstrap_ci, mean, percentiles, precision_at_k, recall_at_k, reciprocal_rank
 
+
 _DESCRIPTION = (
     "Retrieval experiments: same dataset, different retrieval configurations.\n"
     "\n"
-    "Runs retrieval only (no LLM calls, no Pinecone writes \u2013 each config gets a\n"
+    "Runs retrieval only (no LLM calls, no Pinecone writes – each config gets a\n"
     "temporary local vector store), so it is free and repeatable. Use it to prove\n"
     "whether an upgrade actually helps before claiming it.\n"
     "\n"

@@ -1,9 +1,3 @@
-# Centralised configuration.
-#
-# Every tunable lives here and is read from environment variables / a local `.env`
-# file. Secrets are typed as ``SecretStr`` so they never show up in logs or reprs.
-# Nothing in the codebase should read ``os.environ`` directly.
-
 from __future__ import annotations
 
 from functools import lru_cache
@@ -19,7 +13,6 @@ SHARED_OWNER = "default"
 
 
 def _split_csv(value: object) -> object:
-    # Allow list settings to be given as `a,b,c` as well as JSON.
     if isinstance(value, str):
         value = value.strip()
         if value.startswith("["):

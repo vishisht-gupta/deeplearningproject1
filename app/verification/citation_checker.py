@@ -1,9 +1,3 @@
-# Claim + citation extraction and structural verification.
-#
-# Replaces v1's ``parser.py``, which crashed on every cited answer
-# (``unique_sources = seen = set()`` followed by ``unique_sources.append``) and
-# only matched citations by file name + page.
-
 from __future__ import annotations
 
 import re
@@ -21,10 +15,6 @@ _HYPHENS = re.compile(r"[\u2010\u2011\u2012\u2013\u2212]")
 
 
 def normalize_citations(text: str) -> str:
-    # Make model output comparable with the sources before verification.
-    #
-    # * cite markers: 【S1】 (gpt-oss), [**S1**] and **[S1]** become [S1]
-    # * Unicode hyphens and minus signs become "-"
     text = _FULLWIDTH.sub(lambda m: "[" + re.sub(r"\s*[,;\u3001]\s*", ", ", m.group(1)) + "]", text)
     text = _BOLD_INSIDE.sub(r"[\1]", text)
     text = _BOLD_AROUND.sub(r"\1", text)
@@ -76,12 +66,6 @@ _ENDS_UNIT = re.compile(r"(?:[.!?:]|[\]\u3011])[*_`\"')\u201d]*\s*$")
 
 
 def _logical_lines(answer: str) -> list[str]:
-    # Re-join sentences that the model wrapped onto several lines.
-    #
-    # Models often break one long sentence over two lines, with the citation
-    # only at the end. Treating each physical line as a claim made the first
-    # fragment look uncited and triggered needless regenerations. List items,
-    # headings, table rows and code blocks still start a new unit.
     lines: list[str] = []
     in_code = False
     for raw in answer.splitlines():
@@ -167,7 +151,6 @@ def extract_claims(answer: str) -> list[Claim]:
 
 
 def structural_check(claims: list[Claim], valid_ids: set[str]) -> list[str]:
-    # Citation ids that do not correspond to any source the model was given.
     invalid: list[str] = []
     for claim in claims:
         for sid in claim.citations:

@@ -1,13 +1,3 @@
-# Prompt construction.
-#
-# Changes vs v1:
-# * sources are numbered ``[S1]..[Sn]`` so citations map back to exact chunk ids
-#   (deterministic verification instead of regex-matching file names),
-# * system/user roles are separated, and document text is fenced and declared
-#   untrusted (basic prompt-injection hygiene),
-# * conversation history is only for resolving references, never a fact source,
-# * v1 bug fixed: "Previous conversation:" was glued to the first history line.
-
 from __future__ import annotations
 
 from typing import Sequence
@@ -111,7 +101,6 @@ def build_decomposition_messages(query: str) -> list[dict]:
 
 
 def parse_sub_questions(text: str) -> list[str]:
-    # Sub-questions from the decomposer's reply; [] when the reply is not the expected JSON.
     import json
     import re
 

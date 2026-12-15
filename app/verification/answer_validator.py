@@ -1,12 +1,3 @@
-# Three-level answer verification.
-#
-# 1. Structural – every cited id refers to a source the model was actually given.
-# 2. Evidence   – each cited claim is supported by the text of its cited source(s).
-# 3. Coverage   – the share of factual claims that carry a citation.
-#
-# The orchestrator uses ``report.passed`` to decide between keep / regenerate
-# (once) / annotate-or-remove.
-
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
@@ -125,7 +116,6 @@ class AnswerValidator:
 
 
 def clean_answer(answer: str, report: VerificationReport, mode: str = "annotate") -> str:
-    # Drop citations to non-existent sources; in ``remove`` mode also drop unsupported sentences.
     invalid = set(report.invalid_citations)
 
     def fix(match):

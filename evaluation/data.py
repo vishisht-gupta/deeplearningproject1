@@ -1,17 +1,3 @@
-# Shared dataset handling for evaluate.py, experiments.py and ablation.py.
-#
-# Dataset items (evaluation/dataset.json -> "items"):
-#
-#     id, question, expected_answer, answerable, category,
-#     expected_pages   pages that contain the answer
-#     document         optional: file name of the PDF the question is about
-#     split            optional: "dev" (tune thresholds, prompts, chunking) or "test" (report once)
-#
-# Several PDFs: pass them all with --pdf a.pdf b.pdf. Questions with a
-# ``document`` are answered from that document only; questions without one
-# search every document (cross-document questions). Page labels then become
-# "<file name>#<page>", so page 3 of one PDF never counts as page 3 of another.
-
 from __future__ import annotations
 
 import json
@@ -47,7 +33,6 @@ def expected_keys(item: dict, multi: bool) -> set:
 
 
 def scope(item: dict, name_to_id: dict[str, str]) -> list[str]:
-    # Document ids a question may be answered from.
     name = item.get("document")
     if not name:
         return list(name_to_id.values())
@@ -57,11 +42,6 @@ def scope(item: dict, name_to_id: dict[str, str]) -> list[str]:
 
 
 def outcome(row: dict) -> str:
-    # Where an answer went wrong (or right), from the signals evaluate.py records.
-    #
-    # Retrieval misses are judged at page level: "candidates" = the reranker's
-    # input, "top-k" = what the LLM saw. A verified answer is not necessarily a
-    # correct one: grade correctness separately (ablation.py / judge_agreement.py).
     if row["status"] == "degraded":
         return "llm_unavailable"
     if not row["answerable"]:

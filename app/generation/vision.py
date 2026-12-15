@@ -1,5 +1,3 @@
-# Multimodal page understanding (Llama 4 Scout on Groq), as a separate service.
-
 from __future__ import annotations
 
 import base64
@@ -22,7 +20,6 @@ class VisionService:
         self.model = model
 
     async def describe_page(self, jpeg_bytes: bytes, ocr_text: str | None = None) -> tuple[str, int]:
-        # Returns (description, total_tokens).
         b64 = base64.b64encode(jpeg_bytes).decode("ascii")
         prompt = VISION_PROMPT
         if ocr_text:

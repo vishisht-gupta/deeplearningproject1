@@ -1,5 +1,3 @@
-# Embedding models. Loaded lazily so the API starts fast and tests can inject fakes.
-
 from __future__ import annotations
 
 import threading
@@ -20,7 +18,6 @@ class Embedder(Protocol):
 
 
 class SentenceTransformerEmbedder:
-    # BGE embeddings, L2-normalised, batched (v1 encoded one chunk at a time).
 
     def __init__(
         self,

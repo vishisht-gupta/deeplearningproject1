@@ -1,5 +1,3 @@
-# Request-level orchestration: validation, memory, cache, graph, logging, metrics.
-
 from __future__ import annotations
 
 import hashlib
@@ -52,12 +50,6 @@ class QueryService:
 
     # helpers
     def _check_documents(self, document_ids: Sequence[str] | None, tenant: str = "default") -> list[str]:
-        # Resolve the retrieval scope for a tenant.
-        #
-        # No ids → every document this tenant uploaded (possibly none, which
-        # makes retrieval return nothing and the answer a refusal). Ids that
-        # do not exist *or belong to another tenant* get the same 404, so the
-        # API never reveals other tenants' documents.
         self.documents.reload_if_changed()
         shared = SHARED_OWNER if self.s.public_mode else None  # public demo: seed documents are readable by all
         if not document_ids:
@@ -195,16 +187,11 @@ class QueryService:
     def stream(
         self, query: str, session_id: str, document_ids: Sequence[str] | None = None, tenant: str = "default"
     ) -> AsyncIterator[str]:
-        # Validate eagerly (so bad requests get a 4xx, not a broken stream), then stream.
         return self._stream(query, session_id, self._check_documents(document_ids, tenant), tenant)
 
     async def _stream(
         self, query: str, session_id: str, document_ids: list[str] | None, tenant: str
     ) -> AsyncIterator[str]:
-        # Server-sent events: ``meta`` → ``token``* → ``done`` (or ``error``).
-        #
-        # Verification runs after the stream completes; streamed answers are
-        # annotated, never regenerated (the user has already seen the text).
         start = time.perf_counter()
         history, summary = await self._history(tenant, session_id)
         nodes = self.pipeline.nodes

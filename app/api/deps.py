@@ -19,8 +19,6 @@ def get_container(request: Request) -> Container:
 
 
 def client_ip(request: Request, trust_proxy_headers: bool = False) -> str:
-    # The caller's IP. Behind a proxy (HF Spaces, Render, Fly) the socket address is the proxy's own,
-    # so with ``trust_proxy_headers`` the first X-Forwarded-For entry is used instead.
     if trust_proxy_headers:
         forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
         if forwarded:
@@ -29,11 +27,6 @@ def client_ip(request: Request, trust_proxy_headers: bool = False) -> str:
 
 
 def get_tenant(request: Request, container: Container = Depends(get_container)) -> str:
-    # Who is calling, which decides whose documents they see.
-    #
-    # * X-API-Key matching API_KEYS → that key's tenant (wins in every mode).
-    # * PUBLIC_MODE → a private tenant per browser, from X-Session-ID.
-    # * Neither (local development) → the single "default" tenant.
     settings = container.settings
     supplied = request.headers.get("x-api-key", "")
     for key in settings.api_keys:
@@ -51,7 +44,6 @@ def get_tenant(request: Request, container: Container = Depends(get_container)) 
 
 
 def shared_owner(container: Container) -> str | None:
-    # Owner whose documents every tenant may read: the seed/demo documents, in public mode only.
     return SHARED_OWNER if container.settings.public_mode else None
 
 
@@ -69,7 +61,6 @@ def rate_limit(
 def query_quota(
     request: Request, container: Container = Depends(get_container), tenant: str = Depends(get_tenant)
 ) -> None:
-    # Daily question limits, so one visitor cannot spend the whole LLM quota for everyone.
     s = container.settings
     checks = [(f"tenant:{tenant}", s.daily_queries_per_user, "you")]
     if s.daily_queries_per_ip > 0:

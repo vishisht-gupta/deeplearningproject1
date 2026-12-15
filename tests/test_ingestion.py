@@ -121,10 +121,6 @@ async def test_failed_upsert_rolls_back(container, pdf_path):
 
 
 def test_parser_keeps_spaces_stored_as_separate_spans(tmp_path):
-    # Some PDF producers (e.g. LaTeX resumes) emit each inter-word space as its
-    # own span. The parser used to drop whitespace-only spans before joining a
-    # line, which glued words together ("BirlaInstituteofTechnology") and broke
-    # BM25 tokens and embeddings.
     try:
         import pymupdf as fitz
     except ImportError:  # pragma: no cover

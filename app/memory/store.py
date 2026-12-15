@@ -1,5 +1,3 @@
-# Key-value backends: Redis (async) with an in-memory fallback for local dev/tests.
-
 from __future__ import annotations
 
 import asyncio
