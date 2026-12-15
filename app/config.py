@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["*"])
     api_keys: Annotated[list[SecretStr], NoDecode] = Field(default_factory=list)
     # Comma-separated PDF paths ingested at startup if missing: keeps a public demo usable on hosts
-    # without persistent disk (Hugging Face Spaces, Render free tier), where a restart empties data/.
+    # without persistent disk (Render free tier), where a restart empties data/.
     seed_pdfs: Annotated[list[str], NoDecode] = Field(default_factory=list)
     query_rate_limit_per_min: int = 60
 
@@ -49,7 +49,7 @@ class Settings(BaseSettings):
     # Each browser sends a random X-Session-ID and gets its own private space: visitors never see,
     # query or delete each other's PDFs. SEED_PDFS stay visible to everyone as read-only demo documents.
     public_mode: bool = False
-    trust_proxy_headers: bool = False  # client IP from X-Forwarded-For (set true behind HF Spaces, Render, Fly)
+    trust_proxy_headers: bool = False  # client IP from X-Forwarded-For (set true behind Render, Fly, Railway)
     daily_queries_per_user: int = 0  # questions per visitor per UTC day (0 = unlimited)
     daily_queries_per_ip: int = 0  # also cap per IP, so clearing storage does not reset the limit (0 = off)
     max_documents_per_user: int = 0  # PDFs a visitor can keep at once (0 = unlimited)
@@ -98,6 +98,14 @@ class Settings(BaseSettings):
     embedding_batch_size: int = 32
     reranker_model: str = "BAAI/bge-reranker-base"
     model_device: str = "cpu"
+    # local = run the models above on this machine (needs torch, ~3 GB RAM)
+    # jina  = call the Jina AI API instead (no torch; fits a 512 MB free host such as Render)
+    # auto  = jina when JINA_API_KEY is set, otherwise local
+    model_provider: Literal["auto", "local", "jina"] = "auto"
+    jina_api_key: SecretStr | None = None
+    jina_embedding_model: str = "jina-embeddings-v3"
+    jina_embedding_dimension: int = 1024
+    jina_reranker_model: str = "jina-reranker-v2-base-multilingual"
 
     # Chunking
     chunk_strategy: Literal["recursive", "structure", "parent_child"] = "structure"
@@ -175,6 +183,12 @@ class Settings(BaseSettings):
     @property
     def images_dir(self) -> Path:
         return self.processed_dir / "images"
+
+    @property
+    def resolved_model_provider(self) -> str:
+        if self.model_provider == "auto":
+            return "jina" if self.jina_api_key else "local"
+        return self.model_provider
 
     @property
     def resolved_vector_backend(self) -> str:

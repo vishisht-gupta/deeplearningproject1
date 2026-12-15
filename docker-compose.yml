@@ -1,6 +1,9 @@
 services:
   api:
-    build: .
+    build:
+      context: .
+      args:
+        LOCAL_MODELS: "true"   # run the BGE models locally; remove to use the Jina API (JINA_API_KEY)
     env_file: .env
     environment:
       REDIS_URL: redis://redis:6379/0

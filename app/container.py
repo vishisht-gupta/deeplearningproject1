@@ -100,6 +100,15 @@ class Container:
     ) -> "Container":
         settings.ensure_dirs()
         documents = DocumentStore(settings.processed_dir)
+        if settings.resolved_model_provider == "jina":
+            if not settings.jina_api_key:
+                raise RuntimeError("MODEL_PROVIDER=jina needs JINA_API_KEY (free key at https://jina.ai/embeddings)")
+            from app.retrieval.jina import JinaEmbedder, JinaReranker
+
+            key = settings.jina_api_key.get_secret_value()
+            embedder = embedder or JinaEmbedder(key, settings.jina_embedding_model, settings.jina_embedding_dimension)
+            if reranker is None and settings.rerank_enabled:
+                reranker = JinaReranker(key, settings.jina_reranker_model)
         embedder = embedder or SentenceTransformerEmbedder(
             settings.embedding_model,
             settings.model_device,

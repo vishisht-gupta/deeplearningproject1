@@ -1,0 +1,55 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo.
+# Free web service (512 MB RAM). Models run through the Jina AI API, answers through Groq.
+services:
+  - type: web
+    name: documind-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Secrets: Render asks for these when you create the Blueprint (never stored in git)
+      - key: GROQ_API_KEY
+        sync: false
+      - key: JINA_API_KEY
+        sync: false
+      # The Vercel site that may call this API (comma-separated for several)
+      - key: CORS_ORIGINS
+        value: https://deeplearningproject1.vercel.app
+      - key: MODEL_PROVIDER
+        value: jina
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_FALLBACK_MODELS
+        value: openai/gpt-oss-20b
+      - key: ENVIRONMENT
+        value: production
+      # Public multi-user mode: one private space per browser, shared limits
+      - key: PUBLIC_MODE
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: DAILY_QUERIES_PER_USER
+        value: "10"
+      - key: DAILY_QUERIES_PER_IP
+        value: "30"
+      - key: MAX_DOCUMENTS_PER_USER
+        value: "3"
+      - key: MAX_UPLOAD_MB
+        value: "20"
+      - key: MAX_PDF_PAGES
+        value: "150"
+      - key: QUERY_RATE_LIMIT_PER_MIN
+        value: "6"
+      - key: VECTOR_BACKEND
+        value: local
+      # Table detection (PyMuPDF find_tables) peaks above 500 MB on a 60-page PDF, over the free 512 MB limit.
+      # The README's final evaluation run also used a tables-off index.
+      - key: PDF_EXTRACT_TABLES
+        value: "false"
+      - key: VISION_MAX_PAGES
+        value: "10"
+      - key: LLM_MAX_CONCURRENCY
+        value: "3"

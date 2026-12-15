@@ -1,85 +1,72 @@
 # Deploying DocuMind so anyone can use it
 
-     visitor's browser --> Vercel (static page: static/)  --HTTPS-->  Hugging Face Space (Docker: FastAPI + models)
-                             config.js = backend URL                    PUBLIC_MODE: one private space per browser
+    visitor's browser --> Vercel (static page: static/)  --HTTPS-->  Render (Docker: FastAPI API)
+                                                                       |-- Jina AI API: embeddings + reranking
+                                                                       +-- Groq API: answers
 
-**Why two hosts.** The backend needs PyTorch, BGE-large and the reranker (~1.3 GB of models, ~3 GB RAM) and
-up to a few minutes per upload. Vercel functions are capped far below that (bundle size, 4.5 MB request body,
-execution time), so Vercel serves only the web page and the API runs on a free Hugging Face Docker Space
-(2 vCPU, 16 GB RAM). `vercel.json` makes Vercel skip the Python code entirely.
+**Why this split.** Vercel serves only the web page. The API runs in Docker on Render's free plan. Running the
+BGE models locally needs ~3 GB of RAM, more than any free host offers, so the deployed API calls the Jina AI API
+for embeddings and reranking (`MODEL_PROVIDER=jina`). That image has no PyTorch and fits Render's 512 MB free instance.
+The evaluation numbers in the README were measured with the local BGE models (`MODEL_PROVIDER=local`).
 
 ## What "public mode" does
 
-| Setting (Space variable) | Default from the deploy script | Effect |
+| Setting | Value in `render.yaml` | Effect |
 |---|---|---|
 | `PUBLIC_MODE` | `true` | Each browser keeps a random id (`X-Session-ID`, localStorage). Visitors never see, query or delete each other's PDFs. |
-| `SEED_PDFS` | none | PDFs in `demo/` every visitor can ask about, read-only (tagged **demo**). |
-| `DAILY_QUERIES_PER_USER` | `10` | Questions per browser per UTC day. Protects the shared Groq quota (~85 answers/day on the free tier). |
+| `DAILY_QUERIES_PER_USER` | `10` | Questions per browser per UTC day. Protects the shared Groq and Jina quotas. |
 | `DAILY_QUERIES_PER_IP` | `30` | Same, per IP, so clearing storage does not reset it. |
 | `MAX_DOCUMENTS_PER_USER` | `3` | PDFs a visitor can keep at once. |
-| `VISITOR_DOCUMENT_TTL_HOURS` | `24` | Visitors' PDFs are deleted after this; demo PDFs never are. |
 | `MAX_UPLOAD_MB` / `MAX_PDF_PAGES` | `20` / `150` | Upload size and page caps. |
-| `QUERY_RATE_LIMIT_PER_MIN` | `6` | Per browser (and 5× that per IP). |
-| `TRUST_PROXY_HEADERS` | `true` | Uses the real client IP behind the Space's proxy. |
-| `API_KEYS` | unset | Optional: keys for you or a team; a key gets its own tenant and no daily limit. |
+| `QUERY_RATE_LIMIT_PER_MIN` | `6` | Per browser (and 5x that per IP). |
+| `SEED_PDFS` | not set | PDFs in `demo/` that every visitor can ask about, read-only. |
 
-Change any of these later in the Space's **Settings → Variables and secrets**. The Space restarts with the new values.
+Change any of these later in Render under **documind-api -> Environment**.
 
-Uploads go through the background job API (`?background=true`, then poll `/api/jobs/{id}`), so a large PDF
-never hits a proxy timeout. The page shows the limits and how many questions are left today.
+## 1. Keys you need
 
-## 1. Push the code to GitHub
+* **Groq:** your existing `GROQ_API_KEY` (console.groq.com).
+* **Jina AI:** open https://jina.ai/embeddings. A free key with 1M tokens is generated on the page (no card).
+  Each question uses roughly 4-6k tokens (query embedding, reranking 15 passages, answer verification), each
+  PDF page roughly 300-600, so the free key lasts about 150-200 questions. Then top up the same key.
 
-On your laptop, in `deeplearningproject1`:
+## 2. Backend: Render (free)
 
-    git status                       # .env must NOT be listed
-    git add -A
-    git commit -m "Public multi-user mode, Vercel frontend, HF Space deploy"
-    git push
-
-## 2. Backend: Hugging Face Space (free)
-
-1. Make an account at huggingface.co → **Settings → Access Tokens** → new token with **Write** access.
-2. In the project folder:
-
-       pip install huggingface_hub
-       huggingface-cli login            # paste the token
-       python scripts/deploy_hf_space.py --space <hf-username>/documind --cors https://<your-app>.vercel.app --dry-run
-       python scripts/deploy_hf_space.py --space <hf-username>/documind --cors https://<your-app>.vercel.app
-
-   * `--dry-run` prints every setting first; secret values (`GROQ_API_KEY`) are never printed.
-   * Your Vercel address is on the Vercel project's **Domains** page. Several are allowed, comma-separated.
-   * Optional demo PDF: copy a PDF you may share publicly into `demo/` and add `--seed demo/<file>.pdf`.
-3. Wait for the build (~10 minutes the first time; it bakes the models into the image). Then open
-   `https://<hf-username>-documind.hf.space/api/ready`. It should say `"status": "ready"`.
+1. Sign up at https://render.com with GitHub and allow access to `deeplearningproject1`.
+2. **New -> Blueprint**, pick the repo. Render reads `render.yaml` and asks for the two secrets:
+   `GROQ_API_KEY` and `JINA_API_KEY`. Paste them there, never in a file in the repo.
+3. **Apply.** The first build takes about 5 minutes. Then open
+   `https://documind-api.onrender.com/api/health` (use the URL Render shows if the name was taken).
+   It should say `{"status":"ok"}`.
 
 ## 3. Frontend: Vercel
 
-In the Vercel project (`deeplearningproject1`):
-
-1. **Settings → Environment Variables:** `DOCUMIND_API_URL` = `https://<hf-username>-documind.hf.space`
-   (Production and Preview).
-2. **Settings → Build and Deployment:** Framework Preset **Other**. Root Directory **empty** (the repo root, where `vercel.json` is). Leave the
-   build, output and install commands on their defaults; `vercel.json` sets them.
-3. **Settings → Deployment Protection:** Vercel Authentication must be **Standard Protection** (previews only),
+1. **Settings -> Environment Variables:** `DOCUMIND_API_URL` = the Render URL, e.g. `https://documind-api.onrender.com`.
+2. **Settings -> Deployment Protection:** Vercel Authentication must be **Standard Protection** (previews only),
    not *All Deployments*. Otherwise visitors get a Vercel login page instead of the app.
-4. **Deployments → Redeploy.** The build log ends with `config.js → https://…hf.space/api`. If
-   `DOCUMIND_API_URL` is missing, the build fails on purpose with a message saying so.
+3. **Deployments -> Redeploy.** The build log ends with `config.js -> https://...onrender.com/api`.
+4. If your Vercel address is not `https://deeplearningproject1.vercel.app`, put the real one in Render's
+   `CORS_ORIGINS`.
 
 ## 4. Check it as a stranger would
 
-* Open the Vercel URL in a private window and on your phone. Each should show its own empty list (plus any demo PDF).
+* Open the Vercel URL in a private window and on your phone. Each shows its own empty document list.
 * Upload in one window. The other window must not see it.
-* Ask a question. The "Questions left today" count drops by one.
+* Ask a question. "Questions left today" drops by one.
 
 ## Free-tier facts to say out loud
 
-* **Sleeping:** a Space with no visitors for a while sleeps. The next visitor waits about a minute for a cold start.
-* **No persistent disk:** a restart clears visitors' uploads (they expire after 24 h anyway). `SEED_PDFS` brings the demo PDF back on every start.
-* **One worker:** the models live in process memory. Questions run up to `LLM_MAX_CONCURRENCY` at a time, and uploads queue (`INGEST_QUEUE_SIZE`).
-* **Groq quota is the real ceiling:** about 85 answers a day for everyone together on the free tier. The daily limits share it out, and `LLM_FALLBACK_MODELS` keeps answering on a smaller model when the main one runs out.
+* **Sleeping:** Render stops a free service after 15 minutes without traffic. The next visitor waits about a
+  minute while it starts, and uploads from before are gone (the free disk is not kept). `SEED_PDFS` brings demo
+  PDFs back on every start.
+* **0.1 CPU:** parsing a large PDF is slow on the free instance; small PDFs index in under a minute.
+* **Quotas are the real ceiling:** Groq's free tier gives about 85 answers a day in total, and the Jina free key
+  about 150-200 questions before a top-up. The daily limits share these out; `LLM_FALLBACK_MODELS` keeps answering
+  on a smaller model when the main one runs out.
+* **Re-check the refusal thresholds** if you rely on them: `RETRIEVAL_GOOD_SCORE` / `RETRIEVAL_MIN_SCORE` were
+  calibrated on the local `bge-reranker-base`; Jina's reranker scores on a different scale.
 
 ## Other hosts
 
-Render, Railway, Fly.io or a VM: use the same Dockerfile (it reads `$PORT`) with at least 2–3 GB RAM, and set the
-variables in the table above yourself. Then point Vercel's `DOCUMIND_API_URL` at that host.
+Any Docker host works with the same image and the variables in `render.yaml`. With 3 GB+ RAM you can run the local
+models instead: build with `--build-arg LOCAL_MODELS=true` and leave `JINA_API_KEY` unset.

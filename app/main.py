@@ -89,6 +89,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         if settings.visitor_document_ttl_hours > 0:
             cleanup = asyncio.create_task(_cleanup_loop(app.state.container), name="document-cleanup")
         log.info("startup", extra={"fields": {"env": settings.environment, "public_mode": settings.public_mode,
+                                              "model_provider": settings.resolved_model_provider,
                                               "vector_backend": settings.resolved_vector_backend}})
         yield
         if cleanup:

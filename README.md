@@ -285,13 +285,14 @@ The verifier thresholds (`EVIDENCE_SEMANTIC_THRESHOLD`, `EVIDENCE_LEXICAL_THRESH
 
 ## 6. Deployment (public, multi-user)
 
-* **Frontend → Vercel, backend → Hugging Face Space.** The backend's models (~1.3 GB, ~3 GB RAM) do not fit in
-  Vercel functions, so Vercel serves only `static/` and the API runs in Docker. `scripts/deploy_hf_space.py` creates
-  and configures the Space; `scripts/vercel_build.mjs` writes the backend URL into the page from `DOCUMIND_API_URL`.
-* **Public mode** (`PUBLIC_MODE=true`): every browser gets its own private space, demo PDFs (`SEED_PDFS`) are
-  shared read-only, daily question limits share out the LLM quota, and visitors' PDFs are deleted after 24 h.
-* **Any other Docker host** (Render, Railway, Fly.io, a VM): same Dockerfile (reads `$PORT`), one worker per
-  container, 2–3 GB RAM.
+* **Frontend on Vercel, API on Render's free plan.** Vercel serves only `static/`; `scripts/vercel_build.mjs` writes the
+  API's URL into the page from `DOCUMIND_API_URL`. Render builds the Dockerfile from `render.yaml`.
+* **Models through an API when hosted.** Running BGE locally needs ~3 GB of RAM, more than free hosts give, so the
+  deployed API uses the Jina AI API for embeddings and reranking (`MODEL_PROVIDER=jina`, `JINA_API_KEY`). The image then
+  has no PyTorch and fits a 512 MB instance. Local models remain the default for development and evaluation
+  (`MODEL_PROVIDER=auto` picks Jina only when a Jina key is set; Docker: `--build-arg LOCAL_MODELS=true`).
+* **Public mode** (`PUBLIC_MODE=true`): every browser gets its own private space, demo PDFs (`SEED_PDFS`) are shared
+  read-only, and daily question limits share out the Groq and Jina quotas.
 * **Step by step:** [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ---
@@ -305,7 +306,8 @@ The verifier thresholds (`EVIDENCE_SEMANTIC_THRESHOLD`, `EVIDENCE_LEXICAL_THRESH
       api/routes/            documents.py · query.py · health.py
       api/schemas/           request / response models
       ingestion/             pdf_parser · chunker · image_extractor · metadata · pipeline
-      retrieval/             embeddings · vector_store · dense · bm25 · fusion · reranker · query_router · hybrid
+      retrieval/             embeddings · jina (hosted models) · vector_store · dense · bm25 · fusion · reranker
+                             query_router · hybrid
       generation/            llm_client (resilient async Groq) · prompt_builder · answer_generator · vision
       verification/          citation_checker · faithfulness_checker · answer_validator · output_guard
       orchestration/         state · nodes · graph (LangGraph)
@@ -318,8 +320,8 @@ The verifier thresholds (`EVIDENCE_SEMANTIC_THRESHOLD`, `EVIDENCE_LEXICAL_THRESH
                              injection.py · gate.py (+ gate.json) · metrics.py · docs/ (put the evaluation PDF here)
     training/                finetune.py (synthetic queries, hard negatives, train, compare)
     scripts/                 benchmark.py · groq_limits.py
-                             deploy_hf_space.py (backend deploy) · vercel_build.mjs (frontend build)
-    docs/DEPLOY.md           public deployment: Vercel frontend + Hugging Face Space backend
+                             vercel_build.mjs (frontend build)
+    docs/DEPLOY.md           public deployment: Vercel frontend + Render API (render.yaml)
     demo/                    shared read-only demo PDFs (SEED_PDFS)
     tests/                   offline tests (fake models and LLM); training tests need `pip install datasets accelerate`
     static/index.html        frontend (static/config.js = backend URL when hosted separately)

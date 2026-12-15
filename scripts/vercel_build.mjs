@@ -1,11 +1,11 @@
 // Vercel build step for the static frontend (no npm packages needed).
 //
-// Vercel hosts only the web page (static/). The FastAPI backend needs PyTorch and ~1.3 GB of models,
-// which is far over Vercel's function size limit, so it runs on a Docker host (see DEPLOY.md).
+// Vercel hosts only the web page (static/). The FastAPI backend runs in Docker on Render (render.yaml),
+// so the page needs the backend's address.
 // This script writes static/config.js so the page knows where that backend is.
 //
 // Set in Vercel → Project → Settings → Environment Variables:
-//   DOCUMIND_API_URL = https://<your-space>.hf.space        (with or without a trailing /api)
+//   DOCUMIND_API_URL = https://documind-api.onrender.com   (with or without a trailing /api)
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +16,7 @@ const raw = (process.env.DOCUMIND_API_URL || "").trim();
 if (!raw) {
   console.error(
     "\nDOCUMIND_API_URL is not set.\n" +
-      "Add it in Vercel → Settings → Environment Variables (e.g. https://your-name-documind.hf.space),\n" +
+      "Add it in Vercel → Settings → Environment Variables (e.g. https://documind-api.onrender.com),\n" +
       "then redeploy. Without it the page has no backend to talk to.\n"
   );
   process.exit(1);
