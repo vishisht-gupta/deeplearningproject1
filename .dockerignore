@@ -7,9 +7,8 @@ venv
 __pycache__
 *.pyc
 .pytest_cache
-data/uploads/*
-data/processed/*
-evaluation/results/*
+data/
+evaluation/results/
 extracted_images
 tests
 *.log

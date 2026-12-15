@@ -316,7 +316,7 @@ The verifier thresholds (`EVIDENCE_SEMANTIC_THRESHOLD`, `EVIDENCE_LEXICAL_THRESH
     evaluation/              dataset.json · data.py · evaluate.py · experiments.py · ablation.py · judge_agreement.py
                              injection.py · gate.py (+ gate.json) · metrics.py · docs/ (put the evaluation PDF here)
     training/                finetune.py (synthetic queries, hard negatives, train, compare)
-    scripts/                 ingest.py · benchmark.py · extract_images.py · groq_limits.py
+    scripts/                 benchmark.py · groq_limits.py
                              deploy_hf_space.py (backend deploy) · vercel_build.mjs (frontend build)
     docs/DEPLOY.md           public deployment: Vercel frontend + Hugging Face Space backend
     demo/                    shared read-only demo PDFs (SEED_PDFS)

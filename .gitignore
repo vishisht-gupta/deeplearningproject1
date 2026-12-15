@@ -10,20 +10,17 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# runtime data (keep the folders)
-data/uploads/*
-data/processed/*
-!data/uploads/.gitkeep
-!data/processed/.gitkeep
-evaluation/results/*
-!evaluation/results/.gitkeep
+# runtime data (created automatically)
+data/
+evaluation/results/
 extracted_images/
 .cache/
 *.log
 
-# fine-tuned models (large); keep the folder
-training/models/*
-!training/models/.gitkeep
+# fine-tuning outputs (generated)
+training/models/
+training/data/
+training/results/
 
 # Colab upload bundle (rebuild any time)
 documind_colab.zip
