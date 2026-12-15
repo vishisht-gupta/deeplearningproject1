@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuMind 2.0</title>
+<link rel="icon" href="data:,">
+<!-- Hosted separately (e.g. on Vercel)? config.js sets the backend URL; the Vercel build writes it from DOCUMIND_API_URL. -->
+<meta name="documind-api" content="">
+<script src="config.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0f1117; --panel: #1a1d27; --border: #2a2d3e; --muted: #8a8fa3; --text: #e0e0e0;
+    --accent: #7c6af7; --accent-hover: #6a58e0; --ok: #4caf50; --warn: #f0b429; --err: #f44336;
+  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text);
+         height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--panel); padding: 14px 24px; border-bottom: 1px solid var(--border);
+           display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 20px; color: var(--accent); }
+  header span { font-size: 13px; color: var(--muted); }
+  header .spacer { flex: 1; }
+  .ghost { background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px;
+           border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .ghost:hover { border-color: var(--accent); color: var(--text); }
+  .container { display: flex; flex: 1; overflow: hidden; }
+
+  .left-panel { width: 380px; background: var(--panel); border-right: 1px solid var(--border);
+                display: flex; flex-direction: column; padding: 20px; gap: 14px; overflow-y: auto; }
+  .upload-area { border: 2px dashed #3a3d4e; border-radius: 12px; padding: 26px 18px; text-align: center;
+                 cursor: pointer; transition: all .2s; }
+  .upload-area:hover, .upload-area.drag { border-color: var(--accent); background: #1e2035; }
+  .upload-area p { font-size: 14px; color: var(--muted); }
+  .upload-area strong { color: var(--accent); }
+  #pdf-input { display: none; }
+  label.option { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .btn { background: var(--accent); color: #fff; border: none; padding: 11px 18px; border-radius: 8px;
+         cursor: pointer; font-size: 14px; font-weight: 600; width: 100%; }
+  .btn:hover { background: var(--accent-hover); }
+  .btn:disabled { background: #3a3d4e; cursor: not-allowed; }
+  .status-bar { font-size: 12px; color: var(--muted); text-align: center; min-height: 16px; }
+  .status-bar.success { color: var(--ok); } .status-bar.error { color: var(--err); }
+  h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .doc { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border);
+         border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+  .doc .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .doc .meta { color: var(--muted); font-size: 11px; }
+  .doc button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 15px; }
+  .doc button:hover { color: var(--err); }
+  .tag { font-size: 10px; color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; padding: 0 6px; margin-left: 6px; }
+  .notice { font-size: 12px; color: var(--muted); line-height: 1.5; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .page-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+               margin-bottom: 10px; }
+  .page-card .page-num { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+  .page-card .page-text { font-size: 13px; color: #bbb; line-height: 1.6; max-height: 140px; overflow-y: auto;
+                          white-space: pre-wrap; }
+  .page-card img { width: 100%; max-height: 240px; object-fit: contain; background: #fff; border-radius: 6px; margin-bottom: 8px; }
+
+  .right-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .message { max-width: 78%; padding: 14px 18px; border-radius: 14px; font-size: 14px; line-height: 1.65; }
+  .message.user { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px;
+                  white-space: pre-wrap; }
+  .message.bot { background: var(--panel); align-self: flex-start; border-bottom-left-radius: 4px;
+                 border: 1px solid var(--border); }
+  .message.bot p + p, .message.bot ul + p, .message.bot p + ul { margin-top: 8px; }
+  .message.bot ul { padding-left: 20px; }
+  .cite { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent);
+          background: #262a40; border-radius: 4px; padding: 0 5px; margin: 0 1px; cursor: pointer; vertical-align: 1px; }
+  .cite.unsupported { color: var(--warn); }
+  .sources { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 12px; }
+  .source { margin-bottom: 8px; }
+  .source summary { cursor: pointer; color: var(--muted); }
+  .source summary b { color: var(--accent); }
+  .source blockquote { margin: 6px 0 0 12px; padding-left: 10px; border-left: 2px solid var(--border);
+                       color: #aaa; font-style: italic; }
+  .source a { color: var(--accent); }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-top: 10px;
+           margin-right: 6px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.warn { color: var(--warn); border-color: var(--warn); }
+  .badge.err { color: var(--err); border-color: var(--err); }
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .chat-input-area { padding: 18px 24px; background: var(--panel); border-top: 1px solid var(--border);
+                     display: flex; gap: 12px; }
+  .chat-input-area input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+                           padding: 12px 16px; border-radius: 8px; font-size: 14px; outline: none; }
+  .chat-input-area input:focus { border-color: var(--accent); }
+  .chat-input-area button { width: auto; }
+  .welcome-msg { text-align: center; color: #555; margin: auto; }
+  .welcome-msg h2 { font-size: 24px; margin-bottom: 8px; color: #666; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #444; border-top-color: var(--accent);
+             border-radius: 50%; animation: spin .8s linear infinite; margin-right: 8px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 860px) { .container { flex-direction: column; } .left-panel { width: 100%; max-height: 45vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>DocuMind</h1>
+  <span>Verified answers from your PDFs</span>
+  <div class="spacer"></div>
+  <button class="ghost" id="new-chat">New chat</button>
+</header>
+
+<div class="container">
+  <aside class="left-panel">
+    <div class="upload-area" id="upload-area">
+      <p>Click or drop a <strong>PDF file</strong></p>
+      <p id="file-name" style="margin-top:8px; color:var(--accent);"></p>
+    </div>
+    <input type="file" id="pdf-input" accept="application/pdf,.pdf">
+    <label class="option"><input type="checkbox" id="analyze-images" checked> Describe charts, tables &amp; scanned pages</label>
+    <button class="btn" id="analyze-btn" disabled>Upload &amp; index</button>
+    <div class="status-bar" id="status-bar"></div>
+    <div class="notice" id="limits-notice" hidden></div>
+
+    <section>
+      <h3>Documents <span id="scope-hint" style="text-transform:none;letter-spacing:0"></span></h3>
+      <div id="doc-list"><p class="status-bar">No documents yet.</p></div>
+    </section>
+
+    <section id="results-area" hidden>
+      <h3>Visual pages</h3>
+      <div id="page-cards"></div>
+    </section>
+  </aside>
+
+  <main class="right-panel">
+    <div class="chat-messages" id="chat-messages">
+      <div class="welcome-msg">
+        <h2>Hello!</h2>
+        <p>Upload a PDF on the left, then ask anything about it.</p>
+      </div>
+    </div>
+    <form class="chat-input-area" id="chat-form">
+      <input type="text" id="chat-input" placeholder="Ask a question…" autocomplete="off" maxlength="2000">
+      <button class="btn" type="submit" id="send-btn">Send</button>
+    </form>
+  </main>
+</div>
+
+<script>
+(() => {
+  // API base: ?api=…  >  window.DOCUMIND_API_BASE  >  <meta name="documind-api">  >  same origin  >  local dev server
+  const params = new URLSearchParams(location.search);
+  const API = params.get('api') || window.DOCUMIND_API_BASE || document.querySelector('meta[name="documind-api"]')?.content ||
+              (location.origin.startsWith('http') ? `${location.origin}/api` : 'http://127.0.0.1:8005/api');
+  const API_KEY = window.DOCUMIND_API_KEY || null;
+  const $ = (id) => document.getElementById(id);
+
+  const storage = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+                    set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } } };
+  const newId = () => 'user_' + Math.random().toString(36).slice(2, 11);
+  let conversationId = storage.get('documind_conv') || newId();
+  storage.set('documind_conv', conversationId);
+
+  // This browser's private space on a public server: a random id kept across visits (localStorage).
+  // Whoever holds it sees this browser's PDFs, so it is never shown or put in a URL.
+  function randomId() {
+    if (window.crypto?.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+    const bytes = new Uint8Array(16); crypto.getRandomValues(bytes);
+    return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  let SESSION_ID = null;
+  try { SESSION_ID = localStorage.getItem('documind_session'); } catch { /* storage unavailable */ }
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(SESSION_ID || '')) {
+    SESSION_ID = randomId();
+    try { localStorage.setItem('documind_session', SESSION_ID); } catch { /* id lasts for this page only */ }
+  }
+  let LIMITS = {};
+
+  let selectedFile = null;
+  const selectedDocs = new Set();
+
+  function headers(json = true) {
+    const h = {};
+    if (json) h['Content-Type'] = 'application/json';
+    if (API_KEY) h['X-API-Key'] = API_KEY;
+    h['X-Session-ID'] = SESSION_ID;
+    return h;
+  }
+  function apiOrigin() { try { return new URL(API).origin; } catch { return ''; } }
+  // Page images are tenant-scoped, so they need the X-API-Key header, which a
+  // plain <img src> or link cannot send: fetch them and show a blob URL.
+  async function imageBlobUrl(path) {
+    const res = await fetch(apiOrigin() + path, { headers: headers(false) });
+    if (!res.ok) throw new Error(res.statusText);
+    return URL.createObjectURL(await res.blob());
+  }
+
+  // safe rendering: escape first, then add our own markup only
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function inline(text, citeMap) {
+    let html = escapeHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+    return html.replace(/[\[【](S\d+(?:\s*[,;、]\s*S?\d+)*)[\]】]/g, (_, group) =>
+      group.match(/\d+/g).map((n) => {
+        const sid = 'S' + n, info = citeMap[sid];
+        const cls = info && info.supported === false ? 'cite unsupported' : 'cite';
+        const title = info ? `${info.document_name}, page ${info.page}` : sid;
+        return `<span class="${cls}" data-sid="${sid}" title="${escapeHtml(title)}">${info ? info.n : n}</span>`;
+      }).join(''));
+  }
+  function renderAnswer(container, text, citations = []) {
+    const citeMap = {};
+    citations.forEach((c, i) => { citeMap[c.source_id] = { ...c, n: i + 1 }; });
+    container.innerHTML = '';
+    let list = null;
+    for (const line of text.split('\n')) {
+      const bullet = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (bullet) {
+        if (!list) { list = document.createElement('ul'); container.appendChild(list); }
+        const li = document.createElement('li'); li.innerHTML = inline(bullet[1], citeMap); list.appendChild(li);
+      } else if (line.trim()) {
+        list = null;
+        const p = document.createElement('p'); p.innerHTML = inline(line.replace(/^#+\s*/, ''), citeMap);
+        container.appendChild(p);
+      } else { list = null; }
+    }
+  }
+
+  function addMessage(role, text) {
+    const messages = $('chat-messages');
+    messages.querySelector('.welcome-msg')?.remove();
+    const div = document.createElement('div');
+    div.className = `message ${role}`;
+    if (role === 'user') div.textContent = text;
+    else { const body = document.createElement('div'); body.className = 'body'; div.appendChild(body); renderAnswer(body, text); }
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  function renderSources(div, data) {
+    const citations = data.citations || [];
+    renderAnswer(div.querySelector('.body'), data.answer, citations);
+    div.querySelector('.sources')?.remove();
+    div.querySelectorAll('.badge').forEach((b) => b.remove());
+    if (citations.length) {
+      const box = document.createElement('div'); box.className = 'sources';
+      citations.forEach((c, i) => {
+        const det = document.createElement('details'); det.className = 'source'; det.id = `${div.dataset.mid}-${c.source_id}`;
+        const sum = document.createElement('summary');
+        sum.innerHTML = `<b>[${i + 1}]</b> ${escapeHtml(c.document_name)} · page ${c.page}` +
+          (c.section ? ` · ${escapeHtml(c.section)}` : '') + (c.supported === false ? ' · <span style="color:var(--warn)">weak support</span>' : '');
+        const quote = document.createElement('blockquote'); quote.textContent = c.quoted_evidence;
+        det.append(sum, quote);
+        if (c.image_url) {
+          const a = document.createElement('a'); a.href = '#'; a.textContent = 'View original page image';
+          a.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const win = window.open('', '_blank'); // open synchronously so popup blockers allow it
+            try { const url = await imageBlobUrl(c.image_url); if (win) win.location.href = url; }
+            catch { if (win) win.close(); a.textContent = 'Page image unavailable'; }
+          });
+          det.appendChild(a);
+        }
+        box.appendChild(det);
+      });
+      div.appendChild(box);
+      div.querySelectorAll('.cite').forEach((el) => el.addEventListener('click', () => {
+        const target = document.getElementById(`${div.dataset.mid}-${el.dataset.sid}`);
+        if (target) { target.open = true; target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }));
+    }
+    const badge = (text, cls = '') => { const b = document.createElement('span'); b.className = `badge ${cls}`; b.textContent = text; div.appendChild(b); };
+    const v = data.verification;
+    if (data.status === 'answered') badge('✓ citations verified', 'ok');
+    if (data.status === 'answered_with_warnings') badge(`⚠ ${(v?.unsupported_claims?.length || 0) + (v?.uncited_claims?.length || 0)} claim(s) not fully supported`, 'warn');
+    if (data.status === 'degraded') badge('LLM unavailable – showing passages', 'err');
+    if (data.query_type) badge(data.query_type.replace('_', '-'));
+    if (data.fallback_used && data.model) badge(`answered by fallback model ${data.model}`, 'warn');
+    if (data.cached) badge('cached');
+    if (data.latency_ms) badge(data.latency_ms < 1000 ? `${Math.round(data.latency_ms)} ms` : `${(data.latency_ms / 1000).toFixed(1)} s`);
+  }
+
+  // documents
+  async function loadDocuments() {
+    try {
+      const res = await fetch(`${API}/documents`, { headers: headers(false) });
+      if (!res.ok) throw new Error(res.status);
+      const docs = await res.json();
+      const list = $('doc-list'); list.innerHTML = '';
+      if (!docs.length) { list.innerHTML = '<p class="status-bar">No documents yet.</p>'; }
+      for (const d of docs) {
+        const row = document.createElement('div'); row.className = 'doc';
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = selectedDocs.has(d.document_id);
+        cb.title = 'Restrict questions to selected documents';
+        cb.onchange = () => { cb.checked ? selectedDocs.add(d.document_id) : selectedDocs.delete(d.document_id); updateScope(); };
+        const name = document.createElement('div'); name.className = 'name';
+        name.innerHTML = `${escapeHtml(d.document_name)}${d.shared ? '<span class="tag" title="Shared demo document, read-only">demo</span>' : ''}` +
+          `<div class="meta">${d.page_count} pages · ${d.chunk_count} chunks</div>`;
+        row.append(cb, name);
+        if (!d.shared) {
+          const del = document.createElement('button'); del.textContent = '✕'; del.title = 'Delete document';
+          del.onclick = async () => {
+            if (!confirm(`Delete ${d.document_name}?`)) return;
+            await fetch(`${API}/documents/${d.document_id}`, { method: 'DELETE', headers: headers(false) });
+            selectedDocs.delete(d.document_id); loadDocuments(); loadLimits();
+          };
+          row.append(del);
+        }
+        list.appendChild(row);
+      }
+      updateScope();
+    } catch { $('doc-list').innerHTML = '<p class="status-bar error">Cannot reach the API. Is the server running?</p>'; }
+  }
+  async function loadLimits() {
+    try {
+      const res = await fetch(`${API}/limits`, { headers: headers(false) });
+      if (!res.ok) return;
+      LIMITS = await res.json();
+    } catch { return; }
+    const parts = [];
+    if (LIMITS.public_mode) parts.push('Your PDFs are private to this browser.');
+    if (LIMITS.visitor_document_ttl_hours) parts.push(`They are deleted after ${LIMITS.visitor_document_ttl_hours} h.`);
+    if (LIMITS.max_upload_mb) parts.push(`Max ${LIMITS.max_upload_mb} MB / ${LIMITS.max_pdf_pages} pages per PDF` +
+      (LIMITS.max_documents_per_user ? `, ${LIMITS.max_documents_per_user} PDFs at a time.` : '.'));
+    if (LIMITS.daily_queries_per_user) parts.push(`Questions left today: ${LIMITS.queries_left_today ?? LIMITS.daily_queries_per_user} of ${LIMITS.daily_queries_per_user}.`);
+    const box = $('limits-notice');
+    box.textContent = parts.join(' ');
+    box.hidden = !LIMITS.public_mode || !parts.length;
+    if (LIMITS.public_mode && !loadLimits.done) { $('analyze-images').checked = false; loadLimits.done = true; }
+  }
+  function updateScope() {
+    $('scope-hint').textContent = selectedDocs.size ? `(asking ${selectedDocs.size} selected)` : '(asking all)';
+  }
+
+  function chooseFile(file) {
+    if (!file) return;
+    selectedFile = file;
+    $('file-name').textContent = file.name;
+    $('analyze-btn').disabled = false;
+  }
+  const area = $('upload-area');
+  area.onclick = () => $('pdf-input').click();
+  $('pdf-input').onchange = (e) => chooseFile(e.target.files[0]);
+  area.ondragover = (e) => { e.preventDefault(); area.classList.add('drag'); };
+  area.ondragleave = () => area.classList.remove('drag');
+  area.ondrop = (e) => { e.preventDefault(); area.classList.remove('drag'); chooseFile(e.dataTransfer.files[0]); };
+
+  $('analyze-btn').onclick = async () => {
+    if (!selectedFile) return;
+    const btn = $('analyze-btn'), status = $('status-bar');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Indexing…';
+    status.textContent = 'Parsing, chunking and embedding…'; status.className = 'status-bar';
+    const form = new FormData(); form.append('file', selectedFile);
+    try {
+      if (LIMITS.max_upload_mb && selectedFile.size > LIMITS.max_upload_mb * 1024 * 1024) {
+        throw new Error(`file is larger than ${LIMITS.max_upload_mb} MB`);
+      }
+      // Background upload: the server answers at once with a job id and we poll it, so a large PDF that
+      // takes minutes to embed never hits a proxy or hosting timeout on one long request.
+      const res = await fetch(`${API}/documents?background=true&analyze_images=${$('analyze-images').checked}`,
+                              { method: 'POST', body: form, headers: headers(false) });
+      let data = await res.json();
+      if (!res.ok) throw new Error(data.detail || res.statusText);
+      if (res.status === 202) data = await waitForJob(data.job_id, status);
+      const cards = $('page-cards'); cards.innerHTML = '';
+      for (const r of data.visual_pages) {
+        const card = document.createElement('div'); card.className = 'page-card';
+        const num = document.createElement('div'); num.className = 'page-num'; num.textContent = `Page ${r.page}`;
+        card.appendChild(num);
+        if (r.image_url) {
+          const img = document.createElement('img'); img.alt = `Page ${r.page}`; card.appendChild(img);
+          imageBlobUrl(r.image_url).then((url) => { img.src = url; }).catch(() => img.remove());
+        }
+        const text = document.createElement('div'); text.className = 'page-text';
+        text.textContent = r.explanation || `Could not analyse this page (${r.error || 'unknown error'}).`;
+        card.appendChild(text); cards.appendChild(card);
+      }
+      $('results-area').hidden = !data.visual_pages.length;
+      status.textContent = data.already_ingested
+        ? 'Already indexed – ready for questions.'
+        : `Indexed ${data.total_pages} pages · ${data.total_chunks} chunks${data.image_chunks ? ` · ${data.image_chunks} visual` : ''}`;
+      status.className = 'status-bar success';
+      (data.warnings || []).forEach((w) => { status.textContent += ` (${w})`; });
+      addMessage('bot', `I've indexed **${data.document_name}** (${data.total_pages} pages). Ask me anything about it!`);
+      loadDocuments();
+    } catch (err) {
+      status.textContent = `Error: ${err.message}`; status.className = 'status-bar error';
+    }
+    btn.disabled = false; btn.textContent = 'Upload & index';
+  };
+
+  async function waitForJob(jobId, status) {
+    const started = Date.now();
+    while (true) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const res = await fetch(`${API}/jobs/${jobId}`, { headers: headers(false) });
+      const job = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(job.detail || 'upload job not found (the server may have restarted)');
+      const secs = Math.round((Date.now() - started) / 1000);
+      if (job.status === 'failed') throw new Error(job.error || 'indexing failed');
+      if (job.status === 'done') return { ...job.result, visual_pages: [], image_chunks: 0 };
+      status.textContent = job.status === 'queued'
+        ? `Waiting in queue${job.position ? ` (position ${job.position})` : ''}… ${secs}s`
+        : `Parsing, chunking and embedding… ${secs}s (large PDFs take a few minutes)`;
+    }
+  }
+
+  // chat (streaming)
+  let busy = false;
+  $('chat-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const input = $('chat-input'), query = input.value.trim();
+    if (!query || busy) return;
+    busy = true; $('send-btn').disabled = true; input.value = '';
+    addMessage('user', query);
+    const bot = addMessage('bot', '');
+    bot.dataset.mid = 'm' + Date.now();
+    const body = bot.querySelector('.body');
+    body.innerHTML = '<span class="spinner"></span>Searching your documents…';
+    let text = '';
+    try {
+      const res = await fetch(`${API}/query/stream`, {
+        method: 'POST', headers: headers(),
+        body: JSON.stringify({ query, conversation_id: conversationId,
+                               document_ids: selectedDocs.size ? [...selectedDocs] : null }),
+      });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || res.statusText); }
+      const reader = res.body.getReader(), decoder = new TextDecoder();
+      let buffer = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buffer.indexOf('\n\n')) >= 0) {
+          const raw = buffer.slice(0, idx); buffer = buffer.slice(idx + 2);
+          const event = (raw.match(/^event: (.*)$/m) || [])[1];
+          const data = JSON.parse((raw.match(/^data: (.*)$/m) || [, '{}'])[1]);
+          if (event === 'token') { text += data.text; renderAnswer(body, text); }
+          else if (event === 'done') renderSources(bot, data);
+          else if (event === 'error') throw new Error(data.message);
+        }
+        $('chat-messages').scrollTop = $('chat-messages').scrollHeight;
+      }
+    } catch (err) {
+      body.textContent = `Error: ${err.message || 'could not reach the server'}`;
+    }
+    busy = false; $('send-btn').disabled = false; input.focus();
+    loadLimits();
+  };
+
+  $('new-chat').onclick = async () => {
+    fetch(`${API}/conversations/${conversationId}`, { method: 'DELETE', headers: headers(false) }).catch(() => {});
+    conversationId = newId(); storage.set('documind_conv', conversationId);
+    $('chat-messages').innerHTML = '<div class="welcome-msg"><h2>New chat</h2><p>Ask anything about your documents.</p></div>';
+  };
+
+  loadDocuments();
+  loadLimits();
+})();
+</script>
+</body>
+</html>

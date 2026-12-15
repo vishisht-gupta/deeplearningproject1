@@ -1,0 +1,639 @@
+{
+  "_instructions": "Questions about evaluation/docs/Compiler_Design_Module_III_PYQ_Session_and_Practice_Solved.pdf (60 pages). expected_pages are 1-based PDF page numbers that contain the answer, labelled by hand from the PDF text. Run: python -m evaluation.evaluate --pdf evaluation/docs/Compiler_Design_Module_III_PYQ_Session_and_Practice_Solved.pdf --suggest-labels  to compare them with what retrieval returns, and correct any label you disagree with. Categories: simple, technical, comparison, multi_hop, summary (answerable); unanswerable (outside the document's scope) and near_miss (uses the document's vocabulary but is not answered in it). split: tune on dev, report test once.",
+  "document": "evaluation/docs/Compiler_Design_Module_III_PYQ_Session_and_Practice_Solved.pdf",
+  "items": [
+    {
+      "id": "q01",
+      "category": "simple",
+      "question": "What is the difference between an SDD and an SDTS?",
+      "expected_answer": "An SDD attaches semantic rules to productions and says what to compute without fixing the evaluation order; an SDTS embeds semantic actions at definite positions in the right sides, so it fixes when each action runs.",
+      "expected_pages": [
+        8
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q02",
+      "category": "simple",
+      "question": "What is the difference between synthesized and inherited attributes?",
+      "expected_answer": "A synthesized attribute at a node is computed from its children (information flows up); an inherited attribute is computed from the parent and siblings (information flows down or sideways).",
+      "expected_pages": [
+        8,
+        16
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q03",
+      "category": "simple",
+      "question": "What is an S-attributed SDD and how is it evaluated?",
+      "expected_answer": "An SDD with only synthesized attributes; it is evaluated bottom-up in post-order, which fits LR parsing.",
+      "expected_pages": [
+        8,
+        16
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q04",
+      "category": "simple",
+      "question": "When is an SDD L-attributed?",
+      "expected_answer": "When every inherited attribute of a symbol depends only on inherited attributes of the parent and attributes of siblings to its left (or of the symbol itself without cycles); it can be evaluated in one depth-first left-to-right pass.",
+      "expected_pages": [
+        8,
+        16
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q05",
+      "category": "simple",
+      "question": "What is a DAG and how is a basic block represented with a DAG?",
+      "expected_answer": "A DAG is a syntax tree in which each common sub-expression is represented once; for a basic block, leaves are initial values of names and constants, each instruction finds or creates an operator node and attaches the assigned name to it.",
+      "expected_pages": [
+        10,
+        11
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q06",
+      "category": "technical",
+      "question": "With & as multiplication and @ as subtraction in E -> E & T | T, T -> T @ F | F, what is the value of 5 & 4 @ 2 & 6 @ 3?",
+      "expected_answer": "30, because @ is at the deeper level and binds tighter: (5 x (4 - 2)) x (6 - 3) = 30.",
+      "expected_pages": [
+        14,
+        15
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q07",
+      "category": "technical",
+      "question": "What is the prefix form of a + b * c + d * e produced by the cat-based SDTS?",
+      "expected_answer": "+ + a * b c * d e",
+      "expected_pages": [
+        12,
+        13
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q08",
+      "category": "simple",
+      "question": "Why are string attributes needed instead of print actions to convert infix to prefix?",
+      "expected_answer": "In prefix the operator comes before both operands but the parser sees it between them, so the output cannot be printed as the input is read; each node builds its prefix string as a synthesized attribute with cat.",
+      "expected_pages": [
+        12,
+        22
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q09",
+      "category": "simple",
+      "question": "Why is intermediate code important in a compiler?",
+      "expected_answer": "It separates front end and back end (m + n parts instead of m x n compilers), allows machine-independent optimisation once, makes code generation easier, and gives portability like Java bytecode.",
+      "expected_pages": [
+        6,
+        32
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q10",
+      "category": "technical",
+      "question": "Which grammar is most suitable for 7 * 9 - 3 and what value does the annotated tree give?",
+      "expected_answer": "The unambiguous grammar E -> E - T | T, T -> T * F | F, F -> num; the value is 60.",
+      "expected_pages": [
+        9,
+        10
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q11",
+      "category": "simple",
+      "question": "What widths does the book assume for char, int, float, double and pointer?",
+      "expected_answer": "char 1, int 4, float 8, double 8, pointer 8 bytes.",
+      "expected_pages": [
+        3
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q12",
+      "category": "simple",
+      "question": "Which checks does a semantic analyser perform?",
+      "expected_answer": "Type checking, declaration before use, uniqueness, flow of control, function call argument checks, L-value checks and array index type checks.",
+      "expected_pages": [
+        16
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q13",
+      "category": "simple",
+      "question": "Why is A -> B C { B.i = C.s; A.s = B.s } neither S-attributed nor L-attributed?",
+      "expected_answer": "B.i uses C.s, an attribute of a sibling to the right, so a left-to-right pass cannot compute it in time; it is not S-attributed because B.i is inherited.",
+      "expected_pages": [
+        17
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q14",
+      "category": "technical",
+      "question": "What is the semantic rule for S -> ( S1 ) S2 that computes the nesting depth, and what is the depth of (())()?",
+      "expected_answer": "S.d = max(S1.d + 1, S2.d) with S -> epsilon giving 0; the depth of (())() is 2.",
+      "expected_pages": [
+        19
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q15",
+      "category": "comparison",
+      "question": "How does a syntax tree differ from a parse tree?",
+      "expected_answer": "A parse tree has a node for every grammar symbol including chain nodes and parentheses and depends on the grammar; a syntax tree has operators at interior nodes and operands at leaves, without chains or parentheses.",
+      "expected_pages": [
+        21
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q16",
+      "category": "technical",
+      "question": "What postfix output does the print-action SDT produce for a - b * ( c + d ) / e?",
+      "expected_answer": "a b c d + * e / -",
+      "expected_pages": [
+        22
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q17",
+      "category": "simple",
+      "question": "How is a mid-rule semantic action implemented in a bottom-up parser?",
+      "expected_answer": "It is replaced by a marker non-terminal M -> epsilon { action } placed where the action was, so the action runs when M is reduced.",
+      "expected_pages": [
+        22,
+        25
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q18",
+      "category": "technical",
+      "question": "What does the SDT S -> a { print(1) } S b { print(2) } | c { print(3) } print for the input a a c b b?",
+      "expected_answer": "1 1 3 2 2",
+      "expected_pages": [
+        25,
+        26
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q19",
+      "category": "technical",
+      "question": "What are the type expression and width of char *names[10]?",
+      "expected_answer": "array(10, pointer(char)) with width 80 bytes.",
+      "expected_pages": [
+        27
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q20",
+      "category": "technical",
+      "question": "What is the width of the record { int id; char[10] name; float gpa; } and the offset of gpa?",
+      "expected_answer": "The record width is 22 bytes and gpa is at offset 14.",
+      "expected_pages": [
+        29,
+        30
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q21",
+      "category": "technical",
+      "question": "How does alignment change the total storage of char c; int i; char d; double x;?",
+      "expected_answer": "Without alignment 14 bytes, with alignment 24 bytes, and with alignment but largest objects first 14 bytes.",
+      "expected_pages": [
+        30
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q22",
+      "category": "simple",
+      "question": "What do mktable, enter, addwidth and enterproc do in the translation scheme for nested procedures?",
+      "expected_answer": "mktable creates a new symbol table linked to the enclosing one, enter adds a name with type and offset, addwidth records the total width of a table, and enterproc enters a procedure name with a pointer to its table.",
+      "expected_pages": [
+        31
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q23",
+      "category": "comparison",
+      "question": "How do quadruples, triples and indirect triples differ, and which is best when the optimiser moves instructions?",
+      "expected_answer": "Quadruples name every result explicitly, triples refer to results by position, indirect triples keep a list of pointers to triples; indirect triples (like quadruples) let instructions be reordered without renumbering references while staying compact.",
+      "expected_pages": [
+        32,
+        34
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q24",
+      "category": "comparison",
+      "question": "Compare syntax trees, DAGs, postfix notation and three-address code as intermediate representations.",
+      "expected_answer": "Syntax trees keep source structure, DAGs share common sub-expressions, postfix is easy to evaluate with a stack, and three-address code is close to machine code and suited to optimisation.",
+      "expected_pages": [
+        32
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q25",
+      "category": "technical",
+      "question": "How many three-address instructions are generated from the DAG versus the syntax tree for x = (a + b) * (a + b - c) + (a + b - c) / d?",
+      "expected_answer": "6 instructions from the DAG instead of 9 from the syntax tree.",
+      "expected_pages": [
+        33,
+        34
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q26",
+      "category": "simple",
+      "question": "What is static single-assignment form and what does a phi-function do?",
+      "expected_answer": "In SSA every assignment defines a new version of a name so each name is assigned once; a phi-function at a join point selects the version that arrives along the path taken.",
+      "expected_pages": [
+        36
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q27",
+      "category": "technical",
+      "question": "What is the postfix form of (a + b) * c - d / (e - f) and its value for a=2, b=3, c=4, d=12, e=7, f=4?",
+      "expected_answer": "a b + c * d e f - / - with value 16.",
+      "expected_pages": [
+        35,
+        36
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q28",
+      "category": "comparison",
+      "question": "What is the difference between static and dynamic type checking?",
+      "expected_answer": "Static checking is done at compile time using declared or inferred types; dynamic checking is done at run time using type tags carried by values, such as array bounds checks.",
+      "expected_pages": [
+        37,
+        38
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q29",
+      "category": "simple",
+      "question": "What is a sound type system and what is a strongly typed language?",
+      "expected_answer": "A sound type system makes dynamic type checks unnecessary; a strongly typed language is one whose compiler guarantees that accepted programs run without type errors.",
+      "expected_pages": [
+        37,
+        38
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q30",
+      "category": "comparison",
+      "question": "Under name equivalence, are next : link and p : ^cell equivalent, where link = ^cell?",
+      "expected_answer": "No: they are equivalent under structural equivalence but not under name equivalence, because the name link is not expanded.",
+      "expected_pages": [
+        39,
+        40
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q31",
+      "category": "technical",
+      "question": "What three-address code with coercions is generated for x = i * f + c / i where c is char, i is int and f, x are float?",
+      "expected_answer": "t1 = (float) i; t2 = t1 * f; t3 = (int) c; t4 = t3 / i; t5 = (float) t4; t6 = t2 + t5; x = t6.",
+      "expected_pages": [
+        40
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q32",
+      "category": "simple",
+      "question": "What are overloading, coercion and polymorphism?",
+      "expected_answer": "Overloading: one symbol with meanings chosen by operand types; coercion: implicit conversion inserted by the compiler; polymorphism: code that works for many types using type variables.",
+      "expected_pages": [
+        41
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q33",
+      "category": "simple",
+      "question": "What do E.place, newtemp and emit mean in the translation of assignment statements?",
+      "expected_answer": "E.place is the name holding the value of E, newtemp returns a new temporary, and emit appends one three-address instruction to the output.",
+      "expected_pages": [
+        42
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q34",
+      "category": "technical",
+      "question": "How can temporaries be reused, and how many are needed for x := a * b + c * d - e * f?",
+      "expected_answer": "Keep a counter: newtemp returns $c and increments it, and using a temporary as an operand decrements it; only two temporaries are needed.",
+      "expected_pages": [
+        44
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q35",
+      "category": "technical",
+      "question": "What errors are in the data-sheet rules for x := a - -b, and how are they corrected?",
+      "expected_answer": "The assignment is written backwards, subtraction operands are swapped, and unary minus reuses E1.place instead of a new temporary; correct them to emit(id.place := E.place), E1.place - E2.place, and E.place := newtemp for uminus.",
+      "expected_pages": [
+        44,
+        45
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q36",
+      "category": "technical",
+      "question": "For A[1..15, 1..25] of 4-byte integers at base 2000, what is the address of A[8, 12] in row-major and column-major order?",
+      "expected_answer": "2744 in row-major order and 2688 in column-major order.",
+      "expected_pages": [
+        46
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q37",
+      "category": "technical",
+      "question": "What is the formula for the row-major address of A[i1, i2]?",
+      "expected_answer": "base + ((i1 - low1) x n2 + (i2 - low2)) x w.",
+      "expected_pages": [
+        46
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q38",
+      "category": "technical",
+      "question": "For A[i][j] = B[j][i] * 2, which side's address computation is emitted first by a bottom-up parser?",
+      "expected_answer": "The left side: the offset of A[i][j] is computed first because L is reduced before E is parsed; the indexed store comes last.",
+      "expected_pages": [
+        47
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q39",
+      "category": "technical",
+      "question": "In the older Elist scheme, what is the compile-time constant c(A) for A: array[1..10, 1..20] of integer with width 4?",
+      "expected_answer": "c(A) = A - 84.",
+      "expected_pages": [
+        47,
+        48
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q40",
+      "category": "simple",
+      "question": "Which Module III topics have been asked most often in past papers?",
+      "expected_answer": "SDD and SDTS questions: four of the seven Module III parts; the others are declarations, DAG and intermediate code.",
+      "expected_pages": [
+        2
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q41",
+      "category": "multi_hop",
+      "question": "Which past paper asked about DAGs, and how much does the DAG save in the worked basic-block example?",
+      "expected_answer": "CA513 2024 Q5(a); the block is rewritten with 4 instructions and one multiplication fewer because b * c is computed once.",
+      "expected_pages": [
+        2,
+        10,
+        11
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q42",
+      "category": "multi_hop",
+      "question": "In CA513 2025 Q4(b) and practice question E3.3, which operator binds tighter in each grammar?",
+      "expected_answer": "In CA513 2025 Q4(b), @ (subtraction) binds tighter than & (multiplication); in E3.3, & (addition) binds tighter than @ (subtraction), because in both the deeper T level has higher precedence.",
+      "expected_pages": [
+        14,
+        23
+      ],
+      "answerable": true,
+      "split": "test"
+    },
+    {
+      "id": "q43",
+      "category": "summary",
+      "question": "Summarize the main topics covered in this document.",
+      "expected_answer": "Semantic analysis and SDDs, SDTS, SDTS for declarations, intermediate code (syntax trees, DAG, postfix, three-address code), types and type checking, translation of assignments and of array references, plus solved past questions and practice.",
+      "expected_pages": [
+        1,
+        2,
+        3
+      ],
+      "answerable": true,
+      "split": "dev"
+    },
+    {
+      "id": "q44",
+      "category": "unanswerable",
+      "question": "How does register allocation by graph colouring work?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "dev"
+    },
+    {
+      "id": "q45",
+      "category": "unanswerable",
+      "question": "How do you compute FIRST and FOLLOW sets of a grammar?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "test"
+    },
+    {
+      "id": "q46",
+      "category": "unanswerable",
+      "question": "How does a lexical analyser build a DFA from a regular expression?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "dev"
+    },
+    {
+      "id": "q47",
+      "category": "unanswerable",
+      "question": "What is peephole optimisation?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "test"
+    },
+    {
+      "id": "q48",
+      "category": "unanswerable",
+      "question": "What questions were asked in the CS333 mid-semester exam of 2024?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "test"
+    },
+    {
+      "id": "q49",
+      "category": "unanswerable",
+      "question": "Who wrote the Dragon Book on compilers?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "dev"
+    },
+    {
+      "id": "q50",
+      "category": "unanswerable",
+      "question": "What is the capital of France?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "test"
+    },
+    {
+      "id": "q51",
+      "category": "near_miss",
+      "question": "How does backpatching translate boolean expressions into three-address code?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "dev"
+    },
+    {
+      "id": "q52",
+      "category": "near_miss",
+      "question": "What width does the book assign to a short in its storage conventions?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "test"
+    },
+    {
+      "id": "q53",
+      "category": "near_miss",
+      "question": "What three-address code does the book generate for a switch statement?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "dev"
+    },
+    {
+      "id": "q54",
+      "category": "near_miss",
+      "question": "What is the time complexity of building the DAG of a basic block?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "test"
+    },
+    {
+      "id": "q55",
+      "category": "near_miss",
+      "question": "How is the activation record laid out for the nested procedures p and q?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "test"
+    },
+    {
+      "id": "q56",
+      "category": "near_miss",
+      "question": "Which Module III question appeared in the CA513 2022 paper?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "dev"
+    },
+    {
+      "id": "q57",
+      "category": "near_miss",
+      "question": "How are enum declarations given a type and width in the declaration SDT?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "test"
+    },
+    {
+      "id": "q58",
+      "category": "near_miss",
+      "question": "What type expression and width does the book give for a C union?",
+      "expected_answer": "",
+      "expected_pages": [],
+      "answerable": false,
+      "split": "dev"
+    }
+  ]
+}

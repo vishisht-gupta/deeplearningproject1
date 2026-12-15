@@ -1,0 +1,5 @@
+-r requirements.txt
+-r requirements-test.txt
+ruff>=0.6
+# Optional: run Ragas on evaluation/results/*.ragas.jsonl
+# ragas>=0.2

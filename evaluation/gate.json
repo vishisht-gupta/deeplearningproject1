@@ -1,0 +1,8 @@
+{
+  "config": "bm25_only",
+  "pdfs": ["evaluation/docs/Compiler_Design_Module_III_PYQ_Session_and_Practice_Solved.pdf"],
+  "dataset": "evaluation/dataset.json",
+  "min_recall@5": 0.88,
+  "min_mrr": 0.81,
+  "_note": "Measured BM25 baseline on 43 labelled questions: Recall@5 0.888 / MRR 0.877 before table extraction, 0.911 / 0.834 with it (Dec 2026). Tables raised recall (q15 found, q07 ranked first) but the summary tables on pages 2-3 now outrank the answer page for 5 questions in keyword search. Floors sit about 0.02-0.03 below the with-tables values; the reranker's effect on this is measured by experiments.py, not by this BM25-only gate."
+}

@@ -1,0 +1,4 @@
+# Optional: OCR for scanned PDF pages without installing Tesseract (pip only, works on Windows).
+# The parser uses Tesseract when it is installed, otherwise this. See OCR_BACKEND in .env.example.
+-r requirements.txt
+rapidocr_onnxruntime>=1.3

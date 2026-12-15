@@ -1,0 +1,14 @@
+# Vercel only hosts the static frontend (static/). The Python backend
+# runs in Docker (see docs/DEPLOY.md). scripts/vercel_build.mjs is the only build step.
+app/
+tests/
+evaluation/
+data/
+*.py
+requirements*.txt
+Dockerfile
+docker-compose.yml
+.env
+training/
+docs/
+demo/

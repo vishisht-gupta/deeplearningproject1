@@ -1,0 +1,35 @@
+# secrets
+.env
+*.pem
+
+# python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# runtime data (keep the folders)
+data/uploads/*
+data/processed/*
+!data/uploads/.gitkeep
+!data/processed/.gitkeep
+evaluation/results/*
+!evaluation/results/.gitkeep
+extracted_images/
+.cache/
+*.log
+
+# fine-tuned models (large); keep the folder
+training/models/*
+!training/models/.gitkeep
+
+# Colab upload bundle (rebuild any time)
+documind_colab.zip
+
+# Vercel CLI link folder
+.vercel
+
+# evaluation PDFs (not published; put your copy in evaluation/docs/)
+evaluation/docs/

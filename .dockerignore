@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+data/uploads/*
+data/processed/*
+evaluation/results/*
+extracted_images
+tests
+*.log
+*.zip
+.vercel
+
+# evaluation PDFs are not needed in the image
+evaluation/docs
+training/models
