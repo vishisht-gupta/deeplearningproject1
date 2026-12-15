@@ -1,4 +1,0 @@
-# Extra packages for training/finetune.py (fine-tuning the embedder or reranker).
--r requirements.txt
-datasets>=3.0
-accelerate>=1.0

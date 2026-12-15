@@ -20,7 +20,7 @@ from evaluation.data import load_dataset
 _DESCRIPTION = (
     "Fine-tune the BGE embedder (contrastive) or the cross-encoder reranker on your own documents.\n"
     "\n"
-    "    pip install -r requirements-train.txt\n"
+    "    pip install datasets accelerate\n"
     "    PDF=evaluation/docs/Compiler_Design_Module_III_PYQ_Session_and_Practice_Solved.pdf\n"
     "    python -m training.finetune synth   --pdf $PDF --model qwen/qwen3.8-27b\n"
     "    python -m training.finetune mine    --pdf $PDF\n"

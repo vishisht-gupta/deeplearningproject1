@@ -142,7 +142,8 @@ v1 of this project committed Groq and Pinecone API keys to this repository. They
 
 ## 2. Quick start
 
-    git checkout -b documind-2.0
+    git clone https://github.com/vishisht-gupta/deeplearningproject1.git
+    cd deeplearningproject1
     python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
     pip install -r requirements.txt
     cp .env.example .env                                   # add GROQ_API_KEY / PINECONE_API_KEY
@@ -160,7 +161,7 @@ Docker (API + Redis):
 
 Tests run offline with no models, keys or Redis needed:
 
-    pip install -r requirements-test.txt && pytest -q      # offline: no models, keys or Redis
+    pytest -q
 
 ---
 
@@ -190,7 +191,7 @@ Tests run offline with no models, keys or Redis needed:
 * **Adaptive retrieval:** rule-based router (simple, comparison, technical, summary, multi-part). Comparison runs multi-query with per-entity coverage, technical weights BM25 ×2, and summary uses hierarchical section representatives. Out-of-scope questions are refused after retrieval with **no LLM call**.
 * **Multi-part and cross-document questions:** "What is X? How is Y computed?", "(a) … (b) …" and "…, and explain …" are split into self-contained sub-questions ("it" is resolved); each part is searched and guaranteed its best evidence, and when the evidence spans several documents each relevant document keeps its best chunk. The prompt asks for one labelled answer per part and an explicit "not in the documents" for parts it cannot answer. `ENABLE_LLM_DECOMPOSITION=true` adds an LLM step that splits long questions the rules miss (one extra small call; failures fall back to the rule plan).
 * **Model fallback:** `LLM_FALLBACK_MODELS=openai/gpt-oss-20b` (comma-separated). When `LLM_MODEL` is rate-limited, out of daily quota, failing or its circuit is open, the next model answers; each model has its own circuit breaker. Auth errors are not masked, and an explicitly requested model (an evaluation judge) is never swapped. The response carries `model` and `fallback_used`; evaluation reports `fallback_answers`.
-* **Scanned PDFs (OCR):** pages with images and no text layer are read with Tesseract (through PyMuPDF; installed in the Docker image) or, without Tesseract, RapidOCR (`pip install -r requirements-ocr.txt`, works on Windows). The upload response lists the OCR'd pages, and pages that could not be read when no OCR engine is installed. `OCR_BACKEND=auto|tesseract|rapidocr|off`.
+* **Scanned PDFs (OCR):** pages with images and no text layer are read with Tesseract (through PyMuPDF; installed in the Docker image) or, without Tesseract, RapidOCR (included in `requirements.txt`, works on Windows). The upload response lists the OCR'd pages, and pages that could not be read when no OCR engine is installed. `OCR_BACKEND=auto|tesseract|rapidocr|off`.
 * **Tables:** detected per page and indexed as Markdown tables (header first, wrapped cell text merged into its row) instead of a jumble of cell fragments; the table's cells are not duplicated as prose, and long tables are split by whole rows with the header repeated in every chunk. `PDF_EXTRACT_TABLES=false` turns it off. On the evaluation PDF this raised BM25 Recall@5 from 0.888 to 0.911 but lowered MRR from 0.877 to 0.834: the document's summary tables (pages 2–3) now outrank the answer page for 5 questions in keyword search. Measure the full pipeline with `PDF_EXTRACT_TABLES=false` vs `true` in `evaluation/experiments.py` before relying on either number.
 * **LangGraph** with bounded loops: 1 query rewrite and 1 regeneration (configurable).
 * **Citation verification:** structural, evidence (numbers must match, lexical or semantic support) and coverage. Each citation returns `document_id, document_name, page, section, chunk_id, quoted_evidence, supported`.
@@ -270,7 +271,7 @@ Example response (trimmed):
 5. **Check the judge against your own labels** (`evaluation/judge_agreement.py`): `export` 50 answers to a CSV, label them `correct / partial / wrong`, let the judge grade the same rows, then `score` for agreement and Cohen's kappa.
 6. **Prompt injection:** `python -m evaluation.injection` builds a PDF with six attacks (instruction override, image exfiltration, prompt leak, forced refusal, hidden text, phishing) and reports which reached the model, which it obeyed, and which the output guard blocked.
 7. **CI gate:** `python -m evaluation.gate` runs BM25 retrieval over the committed PDF and fails if Recall@5 or MRR drops below `evaluation/gate.json` (GitHub Actions runs it on every push).
-8. **Fine-tuning** (`training/finetune.py`, needs `pip install -r requirements-train.txt`): synthetic questions per chunk (pages that answer test questions are excluded), hard negatives from the base model, contrastive training of the embedder or BCE training of the reranker with the best epoch kept on a validation split, and a paired comparison on the human-written test questions.
+8. **Fine-tuning** (`training/finetune.py`, needs `pip install datasets accelerate`): synthetic questions per chunk (pages that answer test questions are excluded), hard negatives from the base model, contrastive training of the embedder or BCE training of the reranker with the best epoch kept on a validation split, and a paired comparison on the human-written test questions.
 9. **Load test** a running server, or ramp up until it breaks:
 
        python -m scripts.benchmark --concurrency 5 --requests 50 --unique
@@ -320,7 +321,7 @@ The verifier thresholds (`EVIDENCE_SEMANTIC_THRESHOLD`, `EVIDENCE_LEXICAL_THRESH
                              deploy_hf_space.py (backend deploy) · vercel_build.mjs (frontend build)
     docs/DEPLOY.md           public deployment: Vercel frontend + Hugging Face Space backend
     demo/                    shared read-only demo PDFs (SEED_PDFS)
-    tests/                   offline tests (fake models and LLM); training tests run with requirements-train.txt
+    tests/                   offline tests (fake models and LLM); training tests need `pip install datasets accelerate`
     static/index.html        frontend (static/config.js = backend URL when hosted separately)
 
 ---
